@@ -34,7 +34,6 @@
       overflow-x: hidden;
     }
 
-    /* Layer Wallpaper Background */
     .wp-layer {
       position: fixed;
       inset: 0;
@@ -640,7 +639,8 @@
 
   <script>
     const NEWS_URL = "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/data/news.json";
-    const FIREBASE_URL = "https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app/forum/topics.json";
+    const FIREBASE_BASE = "https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let activeForumPath = "forum/topics";
 
     const DEFAULT_SERVERS = [
       { id: "tenrp", name: "[VOICE] Ten Roleplay | update everyday", addr: "82.25.36.26:7774", partner: true }
@@ -652,6 +652,10 @@
     let activeForumCat = "trending";
 
     const $ = (id) => document.getElementById(id);
+
+    function getForumBaseUrl() {
+      return activeForumPath ? `${FIREBASE_BASE}/${activeForumPath}` : FIREBASE_BASE;
+    }
 
     function showToast(msg) {
       const t = $("toast");
@@ -736,7 +740,7 @@
           localStorage.setItem("fl_wallpaper", dataUrl);
           showToast("Wallpaper kustom disimpan!");
         } catch {
-          showToast("Wallpaper dipasang (ukuran file besar, gunakan kompresi/URL agar permanen).");
+          showToast("Wallpaper dipasang (gunakan kompresi/URL agar permanen).");
         }
       };
       reader.readAsDataURL(file);
@@ -905,7 +909,7 @@
       });
     });
 
-    // ==================== FORUM FIREBASE ====================
+    // ==================== FORUM FIREBASE (AUTO-DETECT PATH PC) ====================
     function normalizeTopic(id, val) {
       const catRaw = String(val.category || val.cat || "umum").toLowerCase();
       const bodyRaw = val.body || val.content || val.text || val.description || val.desc || "";
@@ -931,21 +935,44 @@
       const listEl = $("forum-list");
       listEl.innerHTML = `<div class="card muted">Memuat topik forum dari Firebase...</div>`;
       try {
-        const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
+        const res = await fetch(`${FIREBASE_BASE}/.json?t=${Date.now()}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+        const root = await res.json();
 
-        if (!data) {
+        let raw = null;
+        if (root && typeof root === "object") {
+          if (root.forum && root.forum.topics) {
+            activeForumPath = "forum/topics";
+            raw = root.forum.topics;
+          } else if (root.forum && typeof root.forum === "object") {
+            activeForumPath = "forum";
+            raw = root.forum;
+          } else if (root.topics && typeof root.topics === "object") {
+            activeForumPath = "topics";
+            raw = root.topics;
+          } else if (root.threads && typeof root.threads === "object") {
+            activeForumPath = "threads";
+            raw = root.threads;
+          } else if (root.posts && typeof root.posts === "object") {
+            activeForumPath = "posts";
+            raw = root.posts;
+          } else {
+            activeForumPath = "";
+            raw = root;
+          }
+        }
+
+        if (!raw) {
           allTopics = [];
-        } else if (Array.isArray(data)) {
-          allTopics = data
-            .map((val, idx) => (val ? normalizeTopic(String(idx), val) : null))
+        } else if (Array.isArray(raw)) {
+          allTopics = raw
+            .map((v, i) => (v && typeof v === "object" ? normalizeTopic(String(i), v) : null))
             .filter(Boolean)
             .reverse();
         } else {
-          allTopics = Object.entries(data)
-            .filter(([, val]) => val && typeof val === "object")
-            .map(([id, val]) => normalizeTopic(id, val))
+          allTopics = Object.entries(raw)
+            .filter(([, v]) => v && typeof v === "object" && (v.title || v.body || v.content || v.text))
+            .map(([id, v]) => normalizeTopic(id, v))
             .reverse();
         }
 
@@ -1013,8 +1040,7 @@
 
     window.likeTopic = async function(id, currentLikes) {
       try {
-        const base = FIREBASE_URL.replace(/\.json$/, "");
-        await fetch(`${base}/${encodeURIComponent(id)}.json`, {
+        await fetch(`${getForumBaseUrl()}/${encodeURIComponent(id)}.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ likes: (Number(currentLikes) || 0) + 1 })
@@ -1031,8 +1057,7 @@
       const text = prompt("Tulis balasan kamu:");
       if (!text || !text.trim()) return;
       try {
-        const base = FIREBASE_URL.replace(/\.json$/, "");
-        await fetch(`${base}/${encodeURIComponent(id)}/replies.json`, {
+        await fetch(`${getForumBaseUrl()}/${encodeURIComponent(id)}/replies.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1064,7 +1089,7 @@
       const category = $("m-topic-cat").value;
       if (!title || !body) return showToast("Judul dan isi wajib diisi.");
       try {
-        const res = await fetch(FIREBASE_URL, {
+        const res = await fetch(`${getForumBaseUrl()}.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
