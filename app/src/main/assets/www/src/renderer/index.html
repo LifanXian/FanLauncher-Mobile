@@ -9,9 +9,9 @@
   <style>
     :root {
       --bg: #0b0d14;
-      --surface: rgba(20, 24, 38, 0.86);
+      --surface: rgba(20, 24, 38, 0.84);
       --surface-2: rgba(30, 35, 54, 0.92);
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.1);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #ff2e63;
@@ -23,12 +23,18 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html, body {
+    html {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+    }
+
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
       min-height: 100vh;
-      background-color: var(--bg);
+      background-color: transparent;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
@@ -37,19 +43,20 @@
     .wp-layer {
       position: fixed;
       inset: 0;
-      z-index: -2;
+      z-index: 0;
       background-color: var(--bg);
       background-image: radial-gradient(circle at top right, rgba(255,46,99,0.16), transparent 45%);
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
+      pointer-events: none;
     }
 
     .wp-scrim {
       position: fixed;
       inset: 0;
-      z-index: -1;
-      background: linear-gradient(180deg, rgba(11,13,20,0.68) 0%, rgba(11,13,20,0.82) 55%, rgba(11,13,20,0.94) 100%);
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(11,13,20,0.42) 0%, rgba(11,13,20,0.58) 55%, rgba(11,13,20,0.78) 100%);
       pointer-events: none;
     }
 
@@ -62,7 +69,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: rgba(11, 13, 20, 0.88);
+      background: rgba(11, 13, 20, 0.85);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -108,6 +115,8 @@
     }
 
     main {
+      position: relative;
+      z-index: 2;
       padding: 14px 14px 86px;
       max-width: 720px;
       margin: 0 auto;
@@ -142,7 +151,7 @@
     }
 
     .hero {
-      background: linear-gradient(145deg, rgba(255,46,99,0.24), rgba(15,19,32,0.92) 65%);
+      background: linear-gradient(145deg, rgba(255,46,99,0.24), rgba(15,19,32,0.88) 65%);
       border-color: rgba(255,46,99,0.35);
     }
 
@@ -310,7 +319,8 @@
       align-items: flex-end;
       padding: 8px 10px;
       font-size: 0.72rem;
-      color: rgba(255,255,255,0.85);
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
     }
 
     .progress-track {
@@ -337,7 +347,7 @@
       z-index: 60;
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      background: rgba(11, 13, 20, 0.94);
+      background: rgba(11, 13, 20, 0.92);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 6px 4px;
@@ -635,6 +645,19 @@
     </div>
   </div>
 
+  <!-- MODAL BALAS TOPIK -->
+  <div class="modal-bg" id="modal-reply">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">Balas Topik</h3>
+      <div class="muted" id="reply-topic-title" style="margin-bottom:8px;"></div>
+      <textarea id="m-reply-body" rows="4" placeholder="Tulis balasan kamu di sini..."></textarea>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn flex1" data-close="modal-reply">Batal</button>
+        <button class="btn primary flex1" id="btn-send-reply">Kirim Balasan</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -650,6 +673,7 @@
     let activeNewsFilter = "all";
     let allTopics = [];
     let activeForumCat = "trending";
+    let activeReplyTopicId = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -727,20 +751,51 @@
       }
     }
 
+    function compressImageDataUrl(dataUrl, maxDim = 1080, quality = 0.78) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     $("btn-wp-pick").addEventListener("click", () => $("wp-file-input").click());
 
     $("wp-file-input").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        applyWallpaper(dataUrl);
+      reader.onload = async () => {
+        const compressed = await compressImageDataUrl(reader.result);
+        applyWallpaper(compressed);
         try {
-          localStorage.setItem("fl_wallpaper", dataUrl);
+          localStorage.setItem("fl_wallpaper", compressed);
           showToast("Wallpaper kustom disimpan!");
         } catch {
-          showToast("Wallpaper dipasang (gunakan kompresi/URL agar permanen).");
+          showToast("Wallpaper dipasang (ukuran terlalu besar untuk disimpan permanen).");
         }
       };
       reader.readAsDataURL(file);
@@ -909,7 +964,7 @@
       });
     });
 
-    // ==================== FORUM FIREBASE (FIX HTTP 401) ====================
+    // ==================== FORUM FIREBASE (FIX HTTP 401 & MODAL REPLY) ====================
     function normalizeTopic(id, val) {
       const catRaw = String(val.category || val.cat || "umum").toLowerCase();
       const bodyRaw = val.body || val.content || val.text || val.description || val.desc || "";
@@ -1045,25 +1100,50 @@
       }
     };
 
-    window.replyTopic = async function(id) {
-      const text = prompt("Tulis balasan kamu:");
-      if (!text || !text.trim()) return;
+    window.replyTopic = function(id) {
+      activeReplyTopicId = id;
+      const found = allTopics.find(t => t.id === id);
+      $("reply-topic-title").textContent = found ? found.title : "";
+      $("m-reply-body").value = "";
+      $("modal-reply").classList.add("open");
+    };
+
+    $("btn-send-reply").addEventListener("click", async () => {
+      const text = ($("m-reply-body").value || "").trim();
+      if (!activeReplyTopicId) return;
+      if (!text) return showToast("Isi balasan dulu.");
+
+      const btn = $("btn-send-reply");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
       try {
-        await fetch(`${getForumBaseUrl()}/${encodeURIComponent(id)}/replies.json`, {
+        const nick = $("top-nick").textContent;
+        const res = await fetch(`${getForumBaseUrl()}/${encodeURIComponent(activeReplyTopicId)}/replies.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            author: $("top-nick").textContent,
-            body: text.trim(),
-            date: new Date().toLocaleDateString("id-ID")
+            author: nick,
+            nickname: nick,
+            body: text,
+            text: text,
+            date: new Date().toLocaleDateString("id-ID"),
+            createdAt: Date.now()
           })
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        $("modal-reply").classList.remove("open");
+        $("m-reply-body").value = "";
         showToast("Balasan terkirim!");
-        loadForum();
+        await loadForum();
       } catch (e) {
         showToast("Gagal kirim balasan: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Balasan";
       }
-    };
+    });
 
     document.querySelectorAll("#forum-filters .chip").forEach(chip => {
       chip.addEventListener("click", () => {
