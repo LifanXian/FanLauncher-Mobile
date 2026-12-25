@@ -1,910 +1,877 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https: http:; font-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app;" />
-  <title>FanLauncher — SA-MP Client</title>
-  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https: http:; font-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app https: http:;" />
+  <title>FanLauncher Mobile</title>
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css" />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="mobile.css" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: rgba(20, 24, 38, 0.9);
+      --surface-2: rgba(30, 35, 54, 0.95);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff2e63;
+      --accent-soft: rgba(255, 46, 99, 0.16);
+      --discord: #5865f2;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, rgba(255,46,99,0.14), transparent 40%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(11, 13, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.discord {
+      background: rgba(88, 101, 242, 0.22);
+      border-color: rgba(88, 101, 242, 0.55);
+    }
+
+    main {
+      padding: 14px 14px 86px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(255,46,99,0.22), rgba(15,19,32,0.96) 65%);
+      border-color: rgba(255,46,99,0.35);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-top img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      line-height: 1.3;
+    }
+
+    .muted { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.discord {
+      background: var(--discord);
+      border-color: var(--discord);
+      color: #fff;
+    }
+
+    .btn.full { width: 100%; }
+    .btn.flex1 { flex: 1 1 0; }
+    .btn:active { transform: scale(0.98); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #ff6b90;
+    }
+
+    .badge.ok { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .badge.info { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+
+    .tabs-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(11, 13, 20, 0.9);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    label.field {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    .news-card img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .server-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .server-info { min-width: 0; flex: 1; }
+    .server-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 2px; word-break: break-word; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff2e63, #ff6b90);
+      transition: width 0.25s ease;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: rgba(11, 13, 20, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn i { font-size: 1.05rem; }
+    .nav-btn.active { color: #fff; background: var(--accent-soft); }
+    .nav-btn.active i { color: #ff4d79; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #141826;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #1e2438;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: block; }
+  </style>
 </head>
 <body>
-  <!-- Full-bleed Wallpaper Layer -->
-  <div id="wallpaper-bg" class="wallpaper-bg"></div>
-  <div class="wallpaper-scrim"></div>
 
-  <!-- App Shell -->
-  <div class="app-shell">
-    <!-- Topbar (FiveM Cfx.re Frameless Style) -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="brand-btn" data-tab="home" title="FanLauncher by FanStudio">
-          <img src="../../assets/icon.png" alt="FanStudio" class="brand-icon" />
-        </button>
-        <nav class="topnav">
-          <button class="nav-link active" data-tab="home">
-            <i class="bi bi-house-door-fill me-1"></i>Beranda
-          </button>
-          <button class="nav-link" data-tab="servers">
-            <i class="bi bi-hdd-network-fill me-1"></i>Server
-          </button>
-          <button class="nav-link" data-tab="news">
-            <i class="bi bi-newspaper me-1"></i>Berita
-          </button>
-          <button class="nav-link" data-tab="forum">
-            <i class="bi bi-chat-square-text-fill me-1"></i>Forum
-          </button>
-          <button class="nav-link" data-tab="files">
-            <i class="bi bi-folder2-open me-1"></i>File &amp; Mod
-          </button>
-          <button class="nav-link" data-tab="settings">
-            <i class="bi bi-sliders me-1"></i>Pengaturan
-          </button>
-        </nav>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../assets/icon.png" alt="FS" onerror="this.style.display='none'" />
+      <span>FanLauncher</span>
+    </div>
+    <div class="top-actions">
+      <button class="pill" id="btn-top-nick"><i class="bi bi-person-badge-fill"></i> <span id="top-nick">Fans_Corleon</span></button>
+      <button class="pill discord" data-url="https://discord.gg/s5qq4ZYKEq"><i class="bi bi-discord"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- BERANDA -->
+    <section id="view-home" class="view active">
+      <div class="card hero">
+        <div class="hero-top">
+          <img src="../../assets/icon.png" alt="Server" onerror="this.style.display='none'" />
+          <div>
+            <span class="badge"><i class="bi bi-patch-check-fill"></i> PARTNER</span>
+            <h1 style="margin-top:6px;">[VOICE] Ten Roleplay | update everyday</h1>
+            <div class="muted">82.25.36.26:7774 • SA-MP 0.3.7</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary flex1" id="btn-hero-play"><i class="bi bi-play-fill"></i> Connect</button>
+          <button class="btn flex1" data-go="download"><i class="bi bi-download"></i> Data GTA</button>
+        </div>
       </div>
 
-      <div class="topbar-right">
-        <div class="live-stats" title="Total pemain &amp; server aktif dari daftar Favorit Anda">
-          <span class="stat-row">
-            <i class="bi bi-people-fill ico-bi"></i>
-            <strong id="stat-players">0</strong>
-          </span>
-          <span class="stat-row muted">
-            <i class="bi bi-server ico-bi"></i>
-            <span id="stat-servers">0 server</span>
-          </span>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:8px;">
+          <h2 style="font-size:1rem;"><i class="bi bi-megaphone-fill" style="color:#ff4d79;"></i> Update Terkini</h2>
+          <button class="chip active" data-go="news">Semua Berita</button>
         </div>
+        <div id="home-news-preview" class="muted">Memuat berita terbaru dari GitHub...</div>
+      </div>
 
-        <button id="btn-nick-pill" class="nick-pill" title="Klik untuk ganti Nickname / Slot Karakter SA-MP">
-          <i class="bi bi-person-badge-fill me-1"></i>
-          <span id="display-nickname">Fans_Corleon</span>
-        </button>
-
-        <button
-          id="btn-discord-join"
-          class="nick-pill"
-          data-external-url="https://discord.gg/s5qq4ZYKEq"
-          title="Join Discord FanStudio (https://discord.gg/s5qq4ZYKEq)"
-          style="background:rgba(88,101,242,0.22);border-color:rgba(88,101,242,0.55);color:#e0e7ff;"
-        >
-          <i class="bi bi-discord me-1" style="color:#818cf8;"></i>
-          <span>Discord</span>
-        </button>
-
-        <button class="icon-btn" data-tab="settings" title="Pengaturan">
-          <i class="bi bi-gear-fill"></i>
-        </button>
-
-        <div class="win-controls">
-          <button id="win-min" class="win-btn" title="Perkecil"><i class="bi bi-dash-lg"></i></button>
-          <button id="win-max" class="win-btn" title="Perbesar"><i class="bi bi-square" style="font-size:0.72rem"></i></button>
-          <button id="win-close" class="win-btn close" title="Tutup"><i class="bi bi-x-lg"></i></button>
+      <div class="card" style="border-color:rgba(88,101,242,0.45);background:rgba(88,101,242,0.12);">
+        <div class="server-item">
+          <div class="server-info">
+            <div class="server-name"><i class="bi bi-discord" style="color:#818cf8;"></i> Discord FanStudio</div>
+            <div class="muted">discord.gg/s5qq4ZYKEq</div>
+          </div>
+          <button class="btn discord" data-url="https://discord.gg/s5qq4ZYKEq">Join</button>
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- Main Content Viewport -->
-    <main class="main-area">
-      <!-- ==================== VIEW: HOME (FiveM Cfx.re Layout) ==================== -->
-      <section id="view-home" class="view active">
-        <div class="fivem-grid">
-          <!-- Left / Main Column -->
-          <div class="fivem-left">
-            <!-- Play Header Strip -->
-            <div class="play-header">
-              <button id="btn-home-play" class="play-heading-btn">
-                <span class="play-arrow"><i class="bi bi-play-fill bi-glow-pink"></i></span>
-                <div>
-                  <div class="play-title">Play</div>
-                  <div id="home-subtitle" class="play-sub">Memuat daftar server SA-MP Anda...</div>
-                </div>
-              </button>
+    <!-- SERVER -->
+    <section id="view-servers" class="view">
+      <div class="section-title">
+        <h2><i class="bi bi-hdd-network-fill" style="color:#ff4d79;"></i> Server</h2>
+        <button class="btn primary" id="btn-open-add-server"><i class="bi bi-plus-lg"></i> Tambah</button>
+      </div>
+      <div class="card" style="padding:10px;">
+        <input id="srv-search" type="text" placeholder="Cari nama server atau IP..." />
+      </div>
+      <div id="srv-list"></div>
+    </section>
 
-              <div class="quick-nav-stack">
-                <button class="stack-btn" data-go-server-filter="favorites">
-                  <i class="bi bi-heart-fill text-danger me-1"></i>
-                  Favorit (<span id="count-fav">0</span>)
-                </button>
-                <button class="stack-btn" data-go-server-filter="history">
-                  <i class="bi bi-clock-history text-info me-1"></i>
-                  Riwayat (<span id="count-hist">0</span>)
-                </button>
-                <button class="stack-btn" id="btn-home-add">
-                  <i class="bi bi-plus-circle-fill text-success me-1"></i>
-                  Tambah IP
-                </button>
-              </div>
-            </div>
+    <!-- BERITA -->
+    <section id="view-news" class="view">
+      <div class="section-title">
+        <h2><i class="bi bi-newspaper" style="color:#ff4d79;"></i> Berita</h2>
+        <button class="btn" id="btn-reload-news"><i class="bi bi-arrow-clockwise"></i> Muat Ulang</button>
+      </div>
+      <div class="tabs-scroll" id="news-filters">
+        <button class="chip active" data-filter="all">Semua</button>
+        <button class="chip" data-filter="server">Server</button>
+        <button class="chip" data-filter="browser">Browser</button>
+        <button class="chip" data-filter="youtube">Mod &amp; YouTube</button>
+        <button class="chip" data-filter="launcher">Launcher</button>
+        <button class="chip" data-filter="event">Event</button>
+      </div>
+      <div class="card" style="padding:10px;">
+        <input id="news-search" type="text" placeholder="Cari berita atau mod..." />
+      </div>
+      <div id="news-list"></div>
+    </section>
 
-            <!-- Top Servers Label -->
-            <div class="section-caption">
-              <span><i class="bi bi-stars text-warning me-1"></i>Server pilihan</span>
-              <button class="text-action" id="btn-home-refresh">
-                <i class="bi bi-arrow-clockwise me-1"></i>Refresh live ping
-              </button>
-            </div>
+    <!-- FORUM -->
+    <section id="view-forum" class="view">
+      <div class="section-title">
+        <h2><i class="bi bi-chat-square-text-fill" style="color:#ff4d79;"></i> Forum</h2>
+        <button class="btn primary" id="btn-open-new-topic"><i class="bi bi-plus-lg"></i> Topik</button>
+      </div>
+      <div class="tabs-scroll" id="forum-filters">
+        <button class="chip active" data-cat="trending">Trending</button>
+        <button class="chip" data-cat="modpack">Modpack</button>
+        <button class="chip" data-cat="umum">Umum</button>
+      </div>
+      <div id="forum-list"></div>
+    </section>
 
-            <!-- Hero Featured Server Card -->
-            <div id="hero-card" class="hero-card">
-              <div class="hero-card-bg"></div>
-              <div class="hero-card-shade"></div>
-              <div class="hero-card-content">
-                <div class="hero-top">
-                  <div class="hero-badge-icon">
-                    <img src="../../assets/icon.png" alt="Server" />
-                  </div>
-                  <div class="hero-meta">
-                    <h1 id="hero-name">[VOICE] Ten Roleplay | update everyday</h1>
-                    <div id="hero-sub" class="hero-sub">82.25.36.26:7774 • Tekan Refresh untuk data langsung</div>
-                    <div class="hero-stats-inline">
-                      <span class="pill-stat" id="hero-ping"><i class="dot"></i> -- ms</span>
-                      <span class="pill-stat" id="hero-players"><i class="bi bi-people me-1"></i>-- / -- pemain</span>
-                      <span class="pill-stat" id="hero-version"><i class="bi bi-controller me-1"></i>SA-MP 0.3.7</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="hero-bottom">
-                  <div class="hero-actions">
-                    <button id="btn-hero-connect" class="btn-crimson">
-                      <i class="bi bi-play-fill me-1"></i>Connect
-                    </button>
-                    <button id="btn-hero-inspect" class="btn-glass-sm">
-                      <i class="bi bi-info-circle me-1"></i>Detail Server
-                    </button>
-                  </div>
-                  <div class="hero-tags" id="hero-tags">
-                    <span class="tag-chip">San Andreas</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Horizontal Favorite Shortcuts Strip -->
-            <div id="home-quick-strip" class="quick-strip"></div>
-
-            <!-- Bottom Actions Row -->
-            <div class="home-bottom-grid">
-              <button class="action-tile" id="tile-open-gta">
-                <div class="tile-icon">
-                  <i class="bi bi-folder-fill fs-4 bi-glow-pink"></i>
-                </div>
-                <div class="tile-text">
-                  <strong id="tile-gta-title">Folder GTA San Andreas</strong>
-                  <span id="tile-gta-desc">Belum diatur — klik untuk memilih</span>
-                </div>
-              </button>
-
-              <button class="action-tile" data-tab="files">
-                <div class="tile-icon">
-                  <i class="bi bi-box-seam-fill fs-4 text-info"></i>
-                </div>
-                <div class="tile-text">
-                  <strong>Pasang SA-MP, Voice &amp; Mod</strong>
-                  <span>Install paket bawaan &amp; verifikasi folder GTA</span>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Right Update Feed & Status Sidebar (Header diam, isi bawah bisa di-scroll) -->
-          <aside class="fivem-feed">
-            <div class="feed-header feed-header-between">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-megaphone-fill bi-glow-pink"></i>
-                <span>Update Terkini</span>
-              </div>
-              <button class="update-pill-live" data-tab="news" title="Buka semua berita" style="border:0;cursor:pointer;">
-                <i class="bi bi-broadcast me-1"></i>TERBARU
-              </button>
-            </div>
-
-            <div class="feed-scroll-body">
-              <!-- Changelog / Pemberitahuan Update Launcher -->
-              <div id="feed-updates-list" class="update-feed-list">
-                <article class="update-card is-latest">
-                  <div class="update-card-top">
-                    <span class="update-badge badge-new"><i class="bi bi-chat-square-text-fill me-1"></i>v1.0.3</span>
-                    <span class="update-date">25 Des 2026</span>
-                  </div>
-                  <div class="update-title">Fitur Baru: Forum Komunitas &amp; Modpack!</div>
-                  <p>Kini hadir tab <strong>Forum</strong> dengan kategori <code>Trending Forum</code>, <code>Forum Modpack</code>, dan <code>Diskusi Umum</code> untuk saling bertukar penjelasan dan chat langsung.</p>
-                </article>
-
-                <article class="update-card">
-                  <div class="update-card-top">
-                    <span class="update-badge badge-new"><i class="bi bi-patch-check-fill me-1"></i>PARTNER</span>
-                    <span class="update-date">24 Des 2026</span>
-                  </div>
-                  <div class="update-title">Resmi Partnership dengan Ten Roleplay!</div>
-                  <p>Server <strong>Ten Roleplay</strong> kini terintegrasi langsung di posisi teratas dengan badge <code>PARTNER</code>, banner otomatis, dan sinkronisasi IP terbaru di latar belakang tanpa perlu input manual.</p>
-                </article>
-
-                <article class="update-card">
-                  <div class="update-card-top">
-                    <span class="update-badge badge-ui"><i class="bi bi-stars me-1"></i>v1.0.2</span>
-                    <span class="update-date">24 Des 2026</span>
-                  </div>
-                  <div class="update-title">Pengalaman Launcher Makin Nyaman</div>
-                  <p>Navigasi lebih ringan, koneksi ke server lewat <code>samp.dll</code> terasa lebih mulus, dan launcher otomatis kembali ke Beranda begitu game berjalan.</p>
-                </article>
-
-                <article class="update-card">
-                  <div class="update-card-top">
-                    <span class="update-badge badge-audio"><i class="bi bi-newspaper me-1"></i>BERITA</span>
-                    <span class="update-date">24 Des 2026</span>
-                  </div>
-                  <div class="update-title">Tab Berita &amp; Kategori Browser Baru</div>
-                  <p>Kini tersedia filter <strong>Browser</strong> dengan tampilan grid rapi untuk melihat info fitur dalam game, rilis mod terbaru, pengumuman server, dan event komunitas secara langsung.</p>
-                </article>
-              </div>
-
-              <!-- Komunitas Discord FanStudio -->
-              <div class="feed-item feed-compact" style="border-color:rgba(88,101,242,0.45);background:rgba(88,101,242,0.12);">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                  <div style="min-width:0;">
-                    <div class="feed-meta" style="color:#c7d2fe;">
-                      <i class="bi bi-discord me-1" style="color:#818cf8;"></i>Discord FanStudio
-                    </div>
-                    <p style="margin:2px 0 0;font-size:0.74rem;color:rgba(226,232,240,0.85);">discord.gg/s5qq4ZYKEq</p>
-                  </div>
-                  <button
-                    id="btn-feed-discord"
-                    class="mini-btn"
-                    data-external-url="https://discord.gg/s5qq4ZYKEq"
-                    style="background:#5865F2;border-color:#5865F2;color:#fff;white-space:nowrap;flex-shrink:0;"
-                  >
-                    <i class="bi bi-box-arrow-up-right me-1"></i>Join
-                  </button>
-                </div>
-              </div>
-
-              <!-- Compact System Status (Tetap terhubung ke handler USERDATA & Registry) -->
-              <div class="feed-section-divider">
-                <i class="bi bi-activity me-1"></i>Status Sistem
-              </div>
-
-              <div class="feed-item feed-compact">
-                <div class="feed-meta"><i class="bi bi-star-fill text-warning me-1"></i>Sinkronisasi Favorit</div>
-                <p id="feed-userdata-status">Memeriksa file USERDATA.DAT...</p>
-                <div class="feed-btns">
-                  <button class="mini-btn" id="btn-import-userdata">
-                    <i class="bi bi-download me-1"></i>Import
-                  </button>
-                  <button class="mini-btn ghost" id="btn-export-userdata">
-                    <i class="bi bi-upload me-1"></i>Simpan ke SA-MP
-                  </button>
-                </div>
-              </div>
-
-              <div class="feed-item feed-compact">
-                <div class="feed-meta"><i class="bi bi-windows text-info me-1"></i>Registry SA-MP</div>
-                <p id="feed-registry-status">Memeriksa instalasi GTA San Andreas...</p>
-                <button class="mini-btn ghost" id="btn-detect-registry">
-                  <i class="bi bi-radar me-1"></i>Deteksi Ulang
-                </button>
-              </div>
-
-              <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.3</div>
-            </div>
-          </aside>
+    <!-- DOWNLOAD GTA SA-MP MOBILE -->
+    <section id="view-download" class="view">
+      <div class="section-title">
+        <h2><i class="bi bi-cloud-arrow-down-fill" style="color:#ff4d79;"></i> Download GTA SA-MP</h2>
+      </div>
+      <div class="card">
+        <div class="news-meta">
+          <strong>Status Data Game</strong>
+          <span class="badge" id="dl-status-badge">Cek Perangkat...</span>
         </div>
-      </section>
+        <div class="muted" id="dl-status-desc">Data akan disimpan otomatis di folder internal aplikasi (Android/data/com.fanstudio.launcher/files/).</div>
 
-      <!-- ==================== VIEW: SERVERS ==================== -->
-      <section id="view-servers" class="view">
-        <div class="panel-header">
-          <div>
-            <h2><i class="bi bi-hdd-network-fill bi-glow-pink me-2"></i>Daftar Server SA-MP</h2>
-            <p class="sub">Query UDP langsung ke server SA-MP 0.3.7 / open.mp (ping, pemain, rules, &amp; scoreboard real-time).</p>
-          </div>
-          <div class="header-actions">
-            <button id="btn-srv-add" class="btn-glass-sm">
-              <i class="bi bi-plus-lg me-1"></i>Tambah Server
-            </button>
-            <button id="btn-srv-refresh" class="btn-crimson">
-              <i class="bi bi-arrow-clockwise me-1"></i>Refresh Semua
-            </button>
-          </div>
+        <label class="field">URL Direct Download Data (.zip)</label>
+        <input id="dl-url-input" type="url" placeholder="https://link-direct-kamu.com/gta-samp-data.zip" />
+
+        <div class="progress-track"><div class="progress-fill" id="dl-progress-bar"></div></div>
+        <div class="muted" id="dl-progress-text">Siap mengunduh (0%)</div>
+
+        <div class="btn-row">
+          <button class="btn primary full" id="btn-start-gta-dl"><i class="bi bi-download"></i> Unduh &amp; Pasang Data GTA SA-MP</button>
         </div>
+      </div>
 
-        <div class="server-toolbar">
-          <div class="seg-tabs">
-            <button class="seg-btn active" data-srv-tab="favorites">
-              <i class="bi bi-heart-fill me-1"></i>Favorit
-            </button>
-            <button class="seg-btn" data-srv-tab="history">
-              <i class="bi bi-clock-history me-1"></i>Riwayat
-            </button>
-          </div>
-          <input id="srv-search" type="text" class="text-input search-input" placeholder="Cari nama server, IP, gamemode, atau bahasa..." />
-          <label class="chk-label"><input type="checkbox" id="flt-not-empty" /> Ada pemain</label>
-          <label class="chk-label"><input type="checkbox" id="flt-not-full" /> Tidak penuh</label>
-          <label class="chk-label"><input type="checkbox" id="flt-no-pass" /> Tanpa password</label>
+      <div class="card">
+        <strong>Catatan</strong>
+        <div class="muted" style="margin-top:6px;">Pastikan link berupa direct download file <code>.zip</code> (GitHub Releases / Cloudflare R2 / VPS). Setelah file data lengkap, integrasi launcher native akan langsung membuka SA-MP Mobile.</div>
+      </div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="view-settings" class="view">
+      <div class="section-title">
+        <h2><i class="bi bi-sliders" style="color:#ff4d79;"></i> Pengaturan</h2>
+      </div>
+      <div class="card">
+        <label class="field">Nickname SA-MP Aktif</label>
+        <input id="set-nick" type="text" maxlength="24" placeholder="Fans_Corleon" />
+
+        <label class="field">Bahasa</label>
+        <select id="set-lang">
+          <option value="id">Bahasa Indonesia</option>
+          <option value="en">English</option>
+        </select>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn primary full" id="btn-save-settings"><i class="bi bi-floppy-fill"></i> Simpan Pengaturan</button>
         </div>
+      </div>
 
-        <div class="server-split">
-          <div class="server-table-wrap glass-panel">
-            <table class="srv-table">
-              <thead>
-                <tr>
-                  <th style="width:36px"></th>
-                  <th>Server / Hostname</th>
-                  <th style="width:92px">Pemain</th>
-                  <th style="width:76px">Ping</th>
-                  <th style="width:150px">Mode</th>
-                  <th style="width:120px">Bahasa</th>
-                </tr>
-              </thead>
-              <tbody id="srv-tbody"></tbody>
-            </table>
-            <div id="srv-empty" class="empty-state hidden">
-              <i class="bi bi-inbox fs-4 d-block mb-2 opacity-50"></i>
-              Belum ada server. Klik <strong>+ Tambah Server</strong> atau <strong>Import USERDATA.DAT</strong>.
-            </div>
-          </div>
-
-          <aside id="srv-inspector" class="inspector glass-panel">
-            <div class="insp-placeholder" id="insp-empty">
-              <i class="bi bi-cursor-fill fs-4 d-block mb-2 opacity-50"></i>
-              Pilih salah satu server untuk melihat detail live, rules, grafik ping, dan daftar pemain.
-            </div>
-            <div id="insp-content" class="hidden">
-              <div class="insp-title" id="insp-name">Server</div>
-              <div class="insp-addr" id="insp-addr">0.0.0.0:7777</div>
-              <div class="insp-actions">
-                <button id="btn-insp-connect" class="btn-crimson full">
-                  <i class="bi bi-play-fill me-1"></i>Connect
-                </button>
-                <button id="btn-insp-query" class="btn-glass-sm" title="Query ulang server ini">
-                  <i class="bi bi-arrow-clockwise"></i>
-                </button>
-                <button id="btn-insp-delete" class="btn-glass-sm danger" title="Hapus dari daftar">
-                  <i class="bi bi-trash3-fill"></i>
-                </button>
-              </div>
-
-              <div class="insp-kv">
-                <div><span>Status</span><strong id="insp-status">--</strong></div>
-                <div><span>Pemain</span><strong id="insp-players">-- / --</strong></div>
-                <div><span>Ping</span><strong id="insp-ping">-- ms</strong></div>
-                <div><span>Mode</span><strong id="insp-mode">-</strong></div>
-                <div><span>Bahasa</span><strong id="insp-lang">-</strong></div>
-              </div>
-
-              <div class="insp-section">
-                <div class="insp-sec-head"><i class="bi bi-graph-up me-1"></i>Grafik Ping Live</div>
-                <canvas id="ping-chart" width="280" height="72"></canvas>
-              </div>
-
-              <div class="insp-section">
-                <div class="insp-sec-head"><i class="bi bi-list-check me-1"></i>Rules Server</div>
-                <div id="insp-rules" class="rules-grid"></div>
-              </div>
-
-              <div class="insp-section">
-                <div class="insp-sec-head"><i class="bi bi-people-fill me-1"></i>Pemain Aktif</div>
-                <div id="insp-players-list" class="player-list"></div>
-              </div>
-            </div>
-          </aside>
+      <div class="card">
+        <strong>FanLauncher Mobile v1.0.3</strong>
+        <div class="muted" style="margin-top:4px;">Dibuat oleh FanStudio • Terhubung langsung ke GitHub News &amp; Firebase Forum yang sama dengan versi PC.</div>
+        <div class="btn-row">
+          <button class="btn flex1" data-url="https://github.com/LifanXian/FanLauncher/releases"><i class="bi bi-github"></i> Rilis GitHub</button>
+          <button class="btn discord flex1" data-url="https://discord.gg/s5qq4ZYKEq"><i class="bi bi-discord"></i> Discord</button>
         </div>
-      </section>
+      </div>
+    </section>
+  </main>
 
-      <!-- ==================== VIEW: NEWS (BERITA & PENGUMUMAN) ==================== -->
-      <section id="view-news" class="view">
-        <div class="panel-header">
-          <div>
-            <h2><i class="bi bi-newspaper bi-glow-pink me-2"></i>Berita &amp; Pengumuman</h2>
-            <p class="sub">Info terbaru seputar server, rilis mod keren di YouTube FanStudio, update launcher, dan event komunitas.</p>
-          </div>
-          <div class="header-actions">
-            <button id="btn-news-refresh" class="btn-glass-sm">
-              <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
-            </button>
-            <button
-              id="btn-news-youtube"
-              class="btn-crimson"
-              data-external-url="https://www.youtube.com/"
-            >
-              <i class="bi bi-youtube me-1"></i>Buka YouTube
-            </button>
-          </div>
-        </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home"><i class="bi bi-house-door-fill"></i><span>Beranda</span></button>
+    <button class="nav-btn" data-tab="servers"><i class="bi bi-hdd-network-fill"></i><span>Server</span></button>
+    <button class="nav-btn" data-tab="news"><i class="bi bi-newspaper"></i><span>Berita</span></button>
+    <button class="nav-btn" data-tab="forum"><i class="bi bi-chat-square-text-fill"></i><span>Forum</span></button>
+    <button class="nav-btn" data-tab="download"><i class="bi bi-download"></i><span>Download</span></button>
+    <button class="nav-btn" data-tab="settings"><i class="bi bi-sliders"></i><span>Setelan</span></button>
+  </nav>
 
-        <div class="news-toolbar">
-          <div class="seg-tabs" id="news-filter-tabs">
-            <button class="seg-btn active" data-news-filter="all">
-              <i class="bi bi-grid-fill me-1"></i>Semua
-            </button>
-            <button class="seg-btn" data-news-filter="server">
-              <i class="bi bi-hdd-network-fill me-1"></i>Server
-            </button>
-            <button class="seg-btn" data-news-filter="browser">
-              <i class="bi bi-compass-fill me-1"></i>Browser
-            </button>
-            <button class="seg-btn" data-news-filter="youtube">
-              <i class="bi bi-youtube me-1"></i>Mod &amp; YouTube
-            </button>
-            <button class="seg-btn" data-news-filter="launcher">
-              <i class="bi bi-rocket-takeoff-fill me-1"></i>Launcher
-            </button>
-            <button class="seg-btn" data-news-filter="event">
-              <i class="bi bi-megaphone-fill me-1"></i>Event
-            </button>
-          </div>
-          <input id="news-search" type="text" class="text-input search-input" placeholder="Cari berita, mod, atau pengumuman..." />
-        </div>
-
-        <div class="news-layout">
-          <div class="news-main">
-            <!-- Featured / Sorotan Berita Utama (diisi dari renderer.js) -->
-            <div id="news-featured" class="news-featured glass-panel hidden"></div>
-
-            <!-- Grid Kartu Berita (diisi dari renderer.js) -->
-            <div id="news-grid" class="news-grid"></div>
-
-            <!-- Empty State -->
-            <div id="news-empty" class="empty-state glass-panel hidden">
-              <i class="bi bi-journal-text fs-3 d-block mb-2 opacity-50"></i>
-              <strong>Belum ada berita di kategori ini</strong>
-              <p class="muted-sm mb-0 mt-1">Pengumuman server, mod baru, atau video YouTube terbaru akan tampil di sini.</p>
-            </div>
-          </div>
-
-          <aside class="news-sidebar">
-            <div class="glass-panel card-pad news-side-card">
-              <div class="news-side-title">
-                <i class="bi bi-broadcast text-danger me-1"></i>Info Kanal &amp; Sumber
-              </div>
-              <p class="muted-sm" id="news-source-status">Menampilkan berita lokal bawaan launcher. Siap disambungkan ke feed berita online.</p>
-              <div class="news-meta-line">
-                <span>Total Artikel</span>
-                <strong id="news-count-total">0</strong>
-              </div>
-              <div class="news-meta-line">
-                <span>Pembaruan Terakhir</span>
-                <strong id="news-last-updated">-</strong>
-              </div>
-            </div>
-
-            <div class="glass-panel card-pad news-side-card">
-              <div class="news-side-title">
-                <i class="bi bi-link-45deg bi-glow-pink me-1"></i>Tautan Cepat
-              </div>
-              <div class="news-quick-links">
-                <button
-                  class="btn-glass-sm news-link-btn"
-                  data-external-url="https://discord.gg/s5qq4ZYKEq"
-                >
-                  <i class="bi bi-discord me-2" style="color:#818cf8;"></i>Join Discord FanStudio
-                </button>
-                <button
-                  class="btn-glass-sm news-link-btn"
-                  data-external-url="https://github.com/LifanXian/FanLauncher/releases"
-                >
-                  <i class="bi bi-github me-2"></i>Cek Rilis FanLauncher
-                </button>
-                <button
-                  class="btn-glass-sm news-link-btn"
-                  data-tab="files"
-                >
-                  <i class="bi bi-box-seam-fill me-2 text-info"></i>Buka Modpack Manager
-                </button>
-              </div>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: FORUM (v1.0.3) ==================== -->
-      <section id="view-forum" class="view">
-        <div class="panel-header">
-          <div>
-            <h2><i class="bi bi-chat-square-text-fill bi-glow-pink me-2"></i>Forum Komunitas</h2>
-            <p class="sub">Diskusi, tanya jawab, berbagi modpack, dan tanggapan langsung antar pemain FanStudio.</p>
-          </div>
-          <div class="header-actions">
-            <button id="btn-forum-refresh" class="btn-glass-sm">
-              <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
-            </button>
-            <button id="btn-forum-new" class="btn-crimson">
-              <i class="bi bi-plus-lg me-1"></i>Buat Topik
-            </button>
-          </div>
-        </div>
-
-        <div class="forum-toolbar">
-          <div class="seg-tabs" id="forum-tabs">
-            <button class="seg-btn active" data-cat="trending">
-              <i class="bi bi-fire me-1"></i>Trending Forum
-            </button>
-            <button class="seg-btn" data-cat="modpack">
-              <i class="bi bi-box-seam-fill me-1"></i>Forum Modpack
-            </button>
-            <button class="seg-btn" data-cat="umum">
-              <i class="bi bi-chat-dots-fill me-1"></i>Diskusi Umum
-            </button>
-          </div>
-          <input id="forum-search" type="text" class="text-input search-input" placeholder="Cari topik, modpack, atau pembuat..." />
-        </div>
-
-        <div class="forum-layout">
-          <div class="forum-list" id="forum-list"></div>
-
-          <div class="forum-detail glass-panel" id="forum-detail">
-            <div class="insp-placeholder">
-              <i class="bi bi-chat-left-text fs-4 d-block mb-2 opacity-50"></i>
-              Pilih topik di sebelah kiri untuk membaca penjelasan dan mulai berdiskusi.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: FILES & MODS ==================== -->
-      <section id="view-files" class="view">
-        <div class="panel-header">
-          <div>
-            <h2><i class="bi bi-folder2-open bi-glow-pink me-2"></i>File GTA &amp; Modpack Manager</h2>
-            <p class="sub">Pasang paket bawaan SA-MP &amp; Voice Chat langsung ke folder GTA, cek integritas file, atau unduh modpack (.zip).</p>
-          </div>
-          <div class="header-actions">
-            <button id="btn-files-detect" class="btn-glass-sm">
-              <i class="bi bi-radar me-1"></i>Deteksi Registry
-            </button>
-            <button id="btn-files-browse" class="btn-crimson">
-              <i class="bi bi-folder-plus me-1"></i>Pilih Folder GTA
-            </button>
-          </div>
-        </div>
-
-        <div class="files-grid">
-          <div class="glass-panel card-pad">
-            <h3><i class="bi bi-pc-display me-2 text-info"></i>Lokasi Instalasi GTA San Andreas</h3>
-            <div class="path-row">
-              <input id="input-gta-path" type="text" class="text-input" placeholder="Contoh: D:\Games\GTA San Andreas" readonly />
-              <button id="btn-open-gta-folder" class="btn-glass-sm">
-                <i class="bi bi-box-arrow-up-right me-1"></i>Buka Folder
-              </button>
-              <button id="btn-rescan-gta" class="btn-glass-sm">
-                <i class="bi bi-arrow-repeat me-1"></i>Scan Ulang
-              </button>
-            </div>
-            <div id="file-checklist" class="check-list"></div>
-            <div class="divider"></div>
-            <h4><i class="bi bi-puzzle-fill me-2 text-warning"></i>Folder Mod Pendukung</h4>
-            <div id="mod-dir-list" class="mod-dir-chips"></div>
-          </div>
-
-          <div class="glass-panel card-pad">
-            <h3><i class="bi bi-box-seam-fill me-2 bi-glow-pink"></i>Pasang Otomatis SA-MP &amp; Voice Chat</h3>
-            <p class="muted-sm">Salin paket bawaan launcher langsung ke folder GTA San Andreas (SA-MP, ASI Loader, Voice Chat, <code>FanStudioMods.asi</code>, CLEO &amp; ModLoader).</p>
-            <p class="muted-sm" id="pack-status-text">Memeriksa paket bawaan launcher...</p>
-
-            <div class="dl-actions">
-              <button id="btn-install-pack" class="btn-crimson">
-                <i class="bi bi-magic me-1"></i>Pasang SA-MP &amp; Voice
-              </button>
-            </div>
-
-            <div id="pack-progress-box" class="dl-box hidden">
-              <div class="dl-head">
-                <span id="pack-stage-text">Menyalin file...</span>
-                <strong id="pack-pct">0%</strong>
-              </div>
-              <div class="progress-track"><div id="pack-bar" class="progress-fill"></div></div>
-              <div class="dl-meta" id="pack-meta">0 / 0 file</div>
-            </div>
-
-            <div class="divider"></div>
-
-            <h3><i class="bi bi-cloud-arrow-down-fill me-2 text-success"></i>Unduh File GTA / Modpack (.zip)</h3>
-            <p class="muted-sm">Masukkan URL unduhan langsung (HTTPS dari VPS, Cloudflare R2, GitHub Releases, atau hosting file server Anda). File <code>.zip</code> otomatis diekstrak ke folder GTA.</p>
-            <label class="field-label">URL Unduhan Langsung (.zip atau file mod)</label>
-            <input id="input-modpack-url" type="url" class="text-input" placeholder="https://domain-servermu.com/files/modpack.zip" />
-            <label class="chk-label mt-10">
-              <input type="checkbox" id="chk-auto-extract" checked /> Ekstrak otomatis setelah unduhan selesai (.zip)
-            </label>
-
-            <div class="dl-actions">
-              <button id="btn-start-dl" class="btn-crimson">
-                <i class="bi bi-download me-1"></i>Mulai Unduh &amp; Pasang
-              </button>
-              <button id="btn-cancel-dl" class="btn-glass-sm hidden">
-                <i class="bi bi-x-circle me-1"></i>Batalkan
-              </button>
-            </div>
-
-            <div id="dl-progress-box" class="dl-box hidden">
-              <div class="dl-head">
-                <span id="dl-stage-text">Mengunduh...</span>
-                <strong id="dl-pct">0%</strong>
-              </div>
-              <div class="progress-track"><div id="dl-bar" class="progress-fill"></div></div>
-              <div class="dl-meta" id="dl-meta">0 MB / 0 MB • 0 MB/s</div>
-            </div>
-
-            <div class="divider"></div>
-            <h4><i class="bi bi-file-earmark-binary me-2"></i>Sinkronisasi Favorit SA-MP (<code>USERDATA.DAT</code>)</h4>
-            <p class="muted-sm" id="files-userdata-path">-</p>
-            <div class="dl-actions">
-              <button id="btn-files-import-ud" class="btn-glass-sm">
-                <i class="bi bi-download me-1"></i>Import dari SA-MP
-              </button>
-              <button id="btn-files-export-ud" class="btn-glass-sm">
-                <i class="bi bi-upload me-1"></i>Tulis ke SA-MP (Auto-Backup)
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: SETTINGS ==================== -->
-      <section id="view-settings" class="view">
-        <div class="panel-header">
-          <div>
-            <h2><i class="bi bi-sliders bi-glow-pink me-2"></i>Pengaturan Launcher</h2>
-            <p class="sub">Konfigurasi tersimpan permanen di perangkat Anda dan disinkronkan ke Registry Windows SA-MP.</p>
-          </div>
-          <button id="btn-save-settings" class="btn-crimson">
-            <i class="bi bi-floppy-fill me-1"></i>Simpan Pengaturan
-          </button>
-        </div>
-
-        <div class="settings-grid">
-          <div class="glass-panel card-pad">
-            <h3><i class="bi bi-person-gear me-2 text-info"></i>Identitas &amp; Launch</h3>
-
-            <label class="field-label" data-i18n="lbl_lang">Bahasa Launcher / Language</label>
-            <select id="set-language" class="text-input">
-              <option value="id">Bahasa Indonesia</option>
-              <option value="en">English</option>
-            </select>
-
-            <label class="field-label">Nickname SA-MP Aktif (Max 24 karakter, tanpa spasi)</label>
-            <input id="set-nickname" type="text" maxlength="24" class="text-input" placeholder="Fans_Corleon" />
-
-            <label class="field-label">Mode Launch</label>
-            <select id="set-launch-mode" class="text-input">
-              <option value="samp">Otomatis (Direct Inject samp.dll / fallback samp.exe)</option>
-              <option value="custom">Kustom (Custom Executable / Injector Arguments)</option>
-            </select>
-
-            <div id="custom-launch-fields" class="hidden">
-              <label class="field-label">Nama / Path Executable Kustom</label>
-              <input id="set-custom-exe" type="text" class="text-input" placeholder="samp.exe" />
-              <label class="field-label">Template Argumen ({ip}, {port}, {name}, {pass})</label>
-              <input id="set-custom-args" type="text" class="text-input" placeholder="-c -n {name} -h {ip} -p {port}" />
-            </div>
-
-            <div class="switch-list">
-              <label class="switch-row">
-                <span>Tampilkan pilih Slot Karakter saat masuk kota (gaya RP)</span>
-                <input type="checkbox" id="set-show-chars" />
-              </label>
-              <label class="switch-row">
-                <span>Sinkronkan otomatis daftar Favorit ke USERDATA.DAT</span>
-                <input type="checkbox" id="set-auto-sync" />
-              </label>
-              <label class="switch-row">
-                <span>Minimize launcher otomatis saat gta_sa.exe terbuka</span>
-                <input type="checkbox" id="set-auto-min" />
-              </label>
-              <label class="switch-row">
-                <span>Aktifkan musik ambient otomatis saat launcher dibuka</span>
-                <input type="checkbox" id="set-audio-enabled" checked />
-              </label>
-            </div>
-
-            <label class="field-label">
-              <i class="bi bi-volume-up-fill me-1"></i>Volume Musik Ambient (<span id="set-vol-label">28%</span>)
-            </label>
-            <input id="set-audio-vol" type="range" min="0" max="100" value="28" class="range-input" />
-          </div>
-
-          <div class="glass-panel card-pad">
-            <h3><i class="bi bi-image-fill me-2 text-warning"></i>Tampilan Wallpaper</h3>
-            <p class="muted-sm">Gunakan gambar malam Grove Street Families bawaan atau pilih wallpaper pilihan Anda sendiri (.jpg / .png / .webp).</p>
-            <div class="wp-preview" id="wp-preview"></div>
-            <div class="dl-actions">
-              <button id="btn-pick-wp" class="btn-glass-sm">
-                <i class="bi bi-folder2-open me-1"></i>Pilih Wallpaper Lain
-              </button>
-              <button id="btn-reset-wp" class="btn-glass-sm">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Default (GSF)
-              </button>
-            </div>
-
-            <div class="divider"></div>
-            <div class="about-card">
-              <img src="../../assets/logo-full.png" alt="FanStudio" class="about-logo" />
-              <div>
-                <strong>FanLauncher</strong>
-                <div class="muted-sm">Versi 1.0.3 • Dibuat oleh FanStudio</div>
-                <div class="muted-sm">Mendukung SA-MP 0.3.7 &amp; open.mp di Windows 10/11 (64-bit).</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+  <!-- MODAL TAMBAH SERVER -->
+  <div class="modal-bg" id="modal-server">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">Tambah Server</h3>
+      <label class="field">Nama Server</label>
+      <input id="m-srv-name" type="text" placeholder="Contoh: Ten Roleplay" />
+      <label class="field">IP:Port</label>
+      <input id="m-srv-addr" type="text" placeholder="82.25.36.26:7774" />
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn flex1" data-close="modal-server">Batal</button>
+        <button class="btn primary flex1" id="btn-save-server">Simpan</button>
+      </div>
+    </div>
   </div>
 
-  <!-- ==================== MODAL: FORUM NEW THREAD ==================== -->
-  <div id="modal-forum-new" class="modal-backdrop hidden">
-    <div class="modal-box glass-panel wide">
-      <h3><i class="bi bi-pencil-square bi-glow-pink me-2"></i>Buat Topik Baru</h3>
-      <p class="muted-sm">Bagikan pertanyaan, penjelasan, atau modpack ke komunitas FanLauncher.</p>
-
-      <label class="field-label">Kategori</label>
-      <select id="forum-new-cat" class="text-input">
-        <option value="trending">Trending / Diskusi Utama</option>
-        <option value="modpack">Forum Modpack</option>
-        <option value="umum">Diskusi Umum</option>
+  <!-- MODAL TOPIK FORUM BARU -->
+  <div class="modal-bg" id="modal-topic">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">Buat Topik Baru</h3>
+      <label class="field">Kategori</label>
+      <select id="m-topic-cat">
+        <option value="trending">Trending</option>
+        <option value="modpack">Modpack</option>
+        <option value="umum">Umum</option>
       </select>
-
-      <label class="field-label">Judul Topik</label>
-      <input id="forum-new-title" type="text" class="text-input" placeholder="Contoh: Rekomendasi Modpack Low PC Anti Lag 2026" />
-
-      <label class="field-label">Penjelasan / Isi</label>
-      <textarea id="forum-new-body" class="text-input" rows="4" placeholder="Tulis penjelasan, pertanyaan, atau link modpack kamu di sini..."></textarea>
-
-      <div class="modal-actions">
-        <button id="btn-forum-cancel" class="btn-glass-sm">Batal</button>
-        <button id="btn-forum-submit" class="btn-crimson">
-          <i class="bi bi-send-fill me-1"></i>Posting Topik
-        </button>
+      <label class="field">Judul</label>
+      <input id="m-topic-title" type="text" placeholder="Judul topik..." />
+      <label class="field">Isi / Penjelasan</label>
+      <textarea id="m-topic-body" rows="4" placeholder="Tulis isi topik di sini..."></textarea>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn flex1" data-close="modal-topic">Batal</button>
+        <button class="btn primary flex1" id="btn-post-topic">Posting</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADD SERVER ==================== -->
-  <div id="modal-add-server" class="modal-backdrop hidden">
-    <div class="modal-box glass-panel">
-      <h3><i class="bi bi-plus-circle-fill bi-glow-pink me-2"></i>Tambah Server SA-MP</h3>
-      <label class="field-label">Alamat IP atau Domain:Port</label>
-      <input id="add-srv-addr" type="text" class="text-input" placeholder="Contoh: 82.25.36.26:7774" />
-      <label class="field-label">Nama Label (Opsional, otomatis diperbarui saat query)</label>
-      <input id="add-srv-name" type="text" class="text-input" placeholder="Contoh: Server Roleplay Indonesia" />
-      <label class="field-label">Password Server (Kosongkan jika publik)</label>
-      <input id="add-srv-pass" type="password" class="text-input" placeholder="Opsional" />
-      <div class="modal-actions">
-        <button id="btn-add-cancel" class="btn-glass-sm">Batal</button>
-        <button id="btn-add-save" class="btn-crimson">
-          <i class="bi bi-check-lg me-1"></i>Tambahkan
-        </button>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
-  <!-- ==================== MODAL: NICKNAME / CHARACTER SLOTS ==================== -->
-  <div id="modal-nickname" class="modal-backdrop hidden">
-    <div class="modal-box glass-panel wide">
-      <h3><i class="bi bi-person-badge-fill bi-glow-pink me-2"></i>Identitas &amp; Slot Karakter SA-MP</h3>
-      <p class="muted-sm">Pilih slot karakter aktif atau ubah namanya. Setiap perubahan langsung tersimpan ke Windows Registry <code>HKCU\Software\SAMP\PlayerName</code>.</p>
-      <div id="modal-slots-list" class="slots-editor"></div>
-      <div class="modal-actions">
-        <button id="btn-nick-cancel" class="btn-glass-sm">Tutup</button>
-        <button id="btn-nick-save" class="btn-crimson">
-          <i class="bi bi-check-lg me-1"></i>Simpan &amp; Terapkan
-        </button>
-      </div>
-    </div>
-  </div>
+  <script>
+    const NEWS_URL = "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/data/news.json";
+    const FIREBASE_URL = "https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app/forum/topics.json";
 
-  <!-- ==================== MODAL: SERVER PASSWORD ==================== -->
-  <div id="modal-password" class="modal-backdrop hidden">
-    <div class="modal-box glass-panel">
-      <h3><i class="bi bi-shield-lock-fill text-warning me-2"></i>Server Terkunci</h3>
-      <p class="muted-sm" id="pwd-server-label">Masukkan password server untuk masuk.</p>
-      <input id="input-server-pwd" type="password" class="text-input" placeholder="Password server" />
-      <div class="modal-actions">
-        <button id="btn-pwd-cancel" class="btn-glass-sm">Batal</button>
-        <button id="btn-pwd-confirm" class="btn-crimson">
-          <i class="bi bi-door-open-fill me-1"></i>Lanjut Masuk Kota
-        </button>
-      </div>
-    </div>
-  </div>
+    const DEFAULT_SERVERS = [
+      { id: "tenrp", name: "[VOICE] Ten Roleplay | update everyday", addr: "82.25.36.26:7774", partner: true }
+    ];
 
-  <!-- ==================== OVERLAY: CHARACTER SELECT (Infames RP Inspired) ==================== -->
-  <div id="overlay-charselect" class="fullscreen-overlay hidden">
-    <div class="overlay-bg-img"></div>
-    <div class="overlay-bg-dim"></div>
+    let allNews = [];
+    let activeNewsFilter = "all";
+    let allTopics = [];
+    let activeForumCat = "trending";
 
-    <div class="charselect-layout">
-      <div class="charselect-left">
-        <div class="cs-brand">
-          <img src="../../assets/icon.png" alt="FS" />
-          <div>
-            <div class="cs-server" id="cs-server-name">Server</div>
-            <div class="cs-ip" id="cs-server-ip">0.0.0.0:7777</div>
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function openExternal(url) {
+      if (window.AndroidBridge && window.AndroidBridge.openExternal) {
+        window.AndroidBridge.openExternal(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const target = $("view-" + tab);
+      if (target) target.classList.add("active");
+      window.scrollTo(0, 0);
+      if (tab === "news" && allNews.length === 0) loadNews();
+      if (tab === "forum" && allTopics.length === 0) loadForum();
+    }
+
+    // Navigasi & tombol global
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll("[data-go]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.go));
+    });
+    document.querySelectorAll("[data-url]").forEach(btn => {
+      btn.addEventListener("click", () => openExternal(btn.dataset.url));
+    });
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
+    });
+
+    // Pengaturan & Nickname
+    function loadSettings() {
+      const nick = localStorage.getItem("fl_nick") || "Fans_Corleon";
+      const lang = localStorage.getItem("fl_lang") || "id";
+      const dlUrl = localStorage.getItem("fl_dl_url") || "";
+      $("top-nick").textContent = nick;
+      $("set-nick").value = nick;
+      $("set-lang").value = lang;
+      $("dl-url-input").value = dlUrl;
+    }
+
+    $("btn-top-nick").addEventListener("click", () => switchTab("settings"));
+    $("btn-save-settings").addEventListener("click", () => {
+      const nick = ($("set-nick").value || "").trim().replace(/\s+/g, "_") || "Fans_Corleon";
+      localStorage.setItem("fl_nick", nick);
+      localStorage.setItem("fl_lang", $("set-lang").value);
+      $("top-nick").textContent = nick;
+      showToast("Pengaturan tersimpan: " + nick);
+    });
+
+    // Server list
+    function getServers() {
+      try {
+        return JSON.parse(localStorage.getItem("fl_servers") || "null") || DEFAULT_SERVERS;
+      } catch {
+        return DEFAULT_SERVERS;
+      }
+    }
+
+    function renderServers() {
+      const q = ($("srv-search").value || "").toLowerCase();
+      const list = getServers().filter(s =>
+        s.name.toLowerCase().includes(q) || s.addr.toLowerCase().includes(q)
+      );
+      if (!list.length) {
+        $("srv-list").innerHTML = `<div class="card muted">Belum ada server.</div>`;
+        return;
+      }
+      $("srv-list").innerHTML = list.map((s, i) => `
+        <div class="card server-item">
+          <div class="server-info">
+            <div class="server-name">${s.partner ? '<span class="badge" style="margin-right:6px;">PARTNER</span>' : ''}${s.name}</div>
+            <div class="muted">${s.addr}</div>
+          </div>
+          <div class="btn-row" style="margin:0;">
+            <button class="btn primary" onclick="connectServer('${s.addr}')"><i class="bi bi-play-fill"></i></button>
+            ${s.partner ? "" : `<button class="btn" onclick="deleteServer(${i})"><i class="bi bi-trash"></i></button>`}
           </div>
         </div>
+      `).join("");
+    }
 
-        <div class="cs-section-label"><i class="bi bi-person-lines-fill me-1"></i>Pilih Karakter</div>
-        <div id="cs-slots-container" class="cs-slots"></div>
+    window.connectServer = function(addr) {
+      if (window.AndroidBridge && window.AndroidBridge.isGameDataInstalled && !window.AndroidBridge.isGameDataInstalled()) {
+        showToast("Data GTA SA-MP belum terpasang. Buka tab Download.");
+        switchTab("download");
+        return;
+      }
+      showToast("Siap connect ke " + addr + " sebagai " + $("top-nick").textContent);
+    };
 
-        <div class="cs-actions">
-          <button id="btn-cs-play" class="btn-cs-yellow">
-            <i class="bi bi-play-fill me-1"></i>MASUK KOTA
-          </button>
-          <button id="btn-cs-back" class="btn-cs-ghost">
-            <i class="bi bi-arrow-left me-1"></i>Kembali
-          </button>
-        </div>
-      </div>
+    window.deleteServer = function(idx) {
+      const list = getServers();
+      list.splice(idx, 1);
+      localStorage.setItem("fl_servers", JSON.stringify(list));
+      renderServers();
+      showToast("Server dihapus.");
+    };
 
-      <div class="charselect-right">
-        <div class="cs-preview-card">
-          <div class="cs-tag"><i class="bi bi-check2-circle me-1"></i>SLOT AKTIF</div>
-          <div class="cs-active-name" id="cs-active-name">Fans_Corleon</div>
-          <div class="cs-active-role" id="cs-active-role">Utama / Sipil</div>
-          <div class="cs-note">Nickname akan ditulis ke Registry SA-MP sebelum game dijalankan lewat <code>samp.dll</code>.</div>
-        </div>
-      </div>
-    </div>
-  </div>
+    $("btn-hero-play").addEventListener("click", () => window.connectServer("82.25.36.26:7774"));
+    $("srv-search").addEventListener("input", renderServers);
+    $("btn-open-add-server").addEventListener("click", () => $("modal-server").classList.add("open"));
+    $("btn-save-server").addEventListener("click", () => {
+      const name = ($("m-srv-name").value || "").trim();
+      const addr = ($("m-srv-addr").value || "").trim();
+      if (!addr) return showToast("Isi alamat IP:Port dulu.");
+      const list = getServers();
+      list.push({ id: "s_" + Date.now(), name: name || addr, addr, partner: false });
+      localStorage.setItem("fl_servers", JSON.stringify(list));
+      $("m-srv-name").value = "";
+      $("m-srv-addr").value = "";
+      $("modal-server").classList.remove("open");
+      renderServers();
+      showToast("Server ditambahkan.");
+    });
 
-  <!-- ==================== OVERLAY: FIVEM-STYLE LOADING SCREEN ==================== -->
-  <div id="overlay-loading" class="fullscreen-overlay hidden">
-    <div class="overlay-bg-img slow-zoom"></div>
-    <div class="overlay-bg-dim darker"></div>
+    // Berita dari GitHub
+    async function loadNews() {
+      $("news-list").innerHTML = `<div class="card muted">Memuat berita dari GitHub...</div>`;
+      try {
+        const res = await fetch(NEWS_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        allNews = data.items || data || [];
+        renderNews();
+        if (allNews.length > 0) {
+          const top = allNews[0];
+          $("home-news-preview").innerHTML = `<strong style="color:#fff;">${top.title || ""}</strong><div class="muted" style="margin-top:4px;">${top.summary || ""}</div>`;
+        }
+      } catch (e) {
+        $("news-list").innerHTML = `<div class="card muted">Gagal memuat berita: ${e.message}</div>`;
+        $("home-news-preview").textContent = "Gagal memuat berita dari GitHub.";
+      }
+    }
 
-    <div class="loading-top">
-      <div class="load-server-badge">
-        <img src="../../assets/icon.png" alt="FanStudio" />
-        <div>
-          <div id="load-server-name" class="load-srv-title">Memuat...</div>
-          <div id="load-server-meta" class="load-srv-meta">0.0.0.0:7777 • Fans_Corleon</div>
-        </div>
-      </div>
-      <div class="load-audio-ctrl">
-        <button id="btn-audio-toggle" class="audio-btn" title="Putar / Hentikan Musik Ambient">
-          <span id="audio-icon"><i class="bi bi-volume-up-fill"></i></span>
-          <span id="audio-label">Audio On</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="loading-bottom">
-      <div class="load-tip-box">
-        <div class="tip-label"><i class="bi bi-lightbulb-fill me-1"></i>TIPS ROLEPLAY</div>
-        <div id="load-tip-text">Gunakan /me untuk mendeskripsikan tindakan karakter dan /do untuk menjelaskan situasi sekitar.</div>
-      </div>
-
-      <div class="load-progress-box">
-        <div class="load-status-row">
-          <div>
-            <div id="load-title" class="load-step-title">Menyiapkan Koneksi...</div>
-            <div id="load-detail" class="load-step-detail">Memeriksa pengaturan &amp; Registry Windows SA-MP</div>
+    function renderNews() {
+      const q = ($("news-search").value || "").toLowerCase();
+      const filtered = allNews.filter(n => {
+        const cat = (n.category || "").toLowerCase();
+        const okCat = activeNewsFilter === "all" || cat === activeNewsFilter;
+        const okQ = (n.title || "").toLowerCase().includes(q) || (n.summary || "").toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      if (!filtered.length) {
+        $("news-list").innerHTML = `<div class="card muted">Belum ada berita di kategori ini.</div>`;
+        return;
+      }
+      $("news-list").innerHTML = filtered.map(n => `
+        <article class="card news-card">
+          ${n.image ? `<img src="${n.image}" alt="" onerror="this.style.display='none'" />` : ""}
+          <div class="news-meta">
+            <span class="badge">${(n.category || "INFO").toUpperCase()}</span>
+            <span class="muted">${n.date || ""}</span>
           </div>
-          <div id="load-pct" class="load-pct">0%</div>
+          <div class="server-name">${n.title || ""}</div>
+          <div class="muted" style="margin-top:4px;">${n.summary || ""}</div>
+          ${n.url ? `<div class="btn-row"><button class="btn primary" onclick="openExternal('${n.url}')">${n.urlLabel || "Buka"}</button></div>` : ""}
+        </article>
+      `).join("");
+    }
+
+    $("btn-reload-news").addEventListener("click", loadNews);
+    $("news-search").addEventListener("input", renderNews);
+    document.querySelectorAll("#news-filters .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#news-filters .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeNewsFilter = chip.dataset.filter;
+        renderNews();
+      });
+    });
+
+    // Forum Firebase
+    async function loadForum() {
+      $("forum-list").innerHTML = `<div class="card muted">Memuat topik forum...</div>`;
+      try {
+        const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
+        const data = await res.json();
+        allTopics = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })).reverse() : [];
+        renderForum();
+      } catch (e) {
+        $("forum-list").innerHTML = `<div class="card muted">Gagal memuat forum: ${e.message}</div>`;
+      }
+    }
+
+    function renderForum() {
+      const list = allTopics.filter(t => (t.category || "umum") === activeForumCat);
+      if (!list.length) {
+        $("forum-list").innerHTML = `<div class="card muted">Belum ada topik di kategori ini.</div>`;
+        return;
+      }
+      $("forum-list").innerHTML = list.map(t => `
+        <div class="card">
+          <div class="news-meta">
+            <span class="badge info">${(t.author || "Pemain")}</span>
+            <span class="muted">${t.date || ""}</span>
+          </div>
+          <div class="server-name">${t.title || ""}</div>
+          <div class="muted" style="margin-top:4px;white-space:pre-line;">${t.body || ""}</div>
         </div>
+      `).join("");
+    }
 
-        <div class="progress-track lg">
-          <div id="load-bar" class="progress-fill crimson"></div>
-        </div>
+    document.querySelectorAll("#forum-filters .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#forum-filters .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeForumCat = chip.dataset.cat;
+        renderForum();
+      });
+    });
 
-        <div class="load-btn-row">
-          <button id="btn-load-cancel" class="btn-glass-sm">
-            <i class="bi bi-x-circle me-1"></i>Batal
-          </button>
-          <button id="btn-load-close" class="btn-crimson hidden">
-            <i class="bi bi-house-door-fill me-1"></i>Tutup Layar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+    $("btn-open-new-topic").addEventListener("click", () => $("modal-topic").classList.add("open"));
+    $("btn-post-topic").addEventListener("click", async () => {
+      const title = ($("m-topic-title").value || "").trim();
+      const body = ($("m-topic-body").value || "").trim();
+      const category = $("m-topic-cat").value;
+      if (!title || !body) return showToast("Judul dan isi wajib diisi.");
+      try {
+        await fetch(FIREBASE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            body,
+            category,
+            author: $("top-nick").textContent,
+            date: new Date().toLocaleDateString("id-ID")
+          })
+        });
+        $("m-topic-title").value = "";
+        $("m-topic-body").value = "";
+        $("modal-topic").classList.remove("open");
+        showToast("Topik berhasil diposting!");
+        loadForum();
+      } catch (e) {
+        showToast("Gagal posting: " + e.message);
+      }
+    });
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="toast-container"></div>
+    // Download GTA SA-MP Mobile
+    function refreshDownloadStatus() {
+      const hasBridge = window.AndroidBridge && typeof window.AndroidBridge.isGameDataInstalled === "function";
+      if (!hasBridge) {
+        $("dl-status-badge").textContent = "Siap Diintegrasikan";
+        return;
+      }
+      const installed = window.AndroidBridge.isGameDataInstalled();
+      $("dl-status-badge").textContent = installed ? "Terpasang" : "Belum Ada";
+      $("dl-status-badge").classList.toggle("ok", installed);
+    }
 
-  <script src="mobile-shim.js"></script>
-  <script src="renderer.js"></script>
-  <script src="i18n.js"></script>
+    $("btn-start-gta-dl").addEventListener("click", () => {
+      const url = ($("dl-url-input").value || "").trim();
+      if (!url) return showToast("Masukkan link direct .zip data GTA SA-MP dulu.");
+      localStorage.setItem("fl_dl_url", url);
+
+      if (window.AndroidBridge && window.AndroidBridge.downloadAndExtractData) {
+        $("dl-progress-text").textContent = "Memulai unduhan...";
+        window.AndroidBridge.downloadAndExtractData(url);
+      } else {
+        showToast("Bridge downloader belum ditambahkan di MainActivity.kt.");
+      }
+    });
+
+    window.onDownloadProgress = function(status, percent) {
+      $("dl-progress-text").textContent = status + (percent >= 0 ? " (" + percent + "%)" : "");
+      if (percent >= 0) $("dl-progress-bar").style.width = percent + "%";
+      if (status === "Selesai") refreshDownloadStatus();
+    };
+
+    // Init
+    loadSettings();
+    renderServers();
+    loadNews();
+    refreshDownloadStatus();
+  </script>
 </body>
 </html>
