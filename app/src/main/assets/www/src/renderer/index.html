@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https: http:; font-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app https: http:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: blob: https: http:; font-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app https: http:;" />
   <title>FanLauncher Mobile</title>
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css" />
   <style>
     :root {
       --bg: #0b0d14;
-      --surface: rgba(20, 24, 38, 0.9);
-      --surface-2: rgba(30, 35, 54, 0.95);
-      --border: rgba(255, 255, 255, 0.08);
+      --surface: rgba(20, 24, 38, 0.86);
+      --surface-2: rgba(30, 35, 54, 0.92);
+      --border: rgba(255, 255, 255, 0.09);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #ff2e63;
@@ -28,10 +28,30 @@
       padding: 0;
       width: 100%;
       min-height: 100vh;
-      background: radial-gradient(circle at top right, rgba(255,46,99,0.14), transparent 40%), var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+    }
+
+    /* Layer Wallpaper Background */
+    .wp-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at top right, rgba(255,46,99,0.16), transparent 45%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .wp-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(11,13,20,0.68) 0%, rgba(11,13,20,0.82) 55%, rgba(11,13,20,0.94) 100%);
+      pointer-events: none;
     }
 
     .topbar {
@@ -43,7 +63,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: rgba(11, 13, 20, 0.92);
+      background: rgba(11, 13, 20, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -115,6 +135,7 @@
 
     .card {
       background: var(--surface);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -122,7 +143,7 @@
     }
 
     .hero {
-      background: linear-gradient(145deg, rgba(255,46,99,0.22), rgba(15,19,32,0.96) 65%);
+      background: linear-gradient(145deg, rgba(255,46,99,0.24), rgba(15,19,32,0.92) 65%);
       border-color: rgba(255,46,99,0.35);
     }
 
@@ -276,6 +297,23 @@
     .server-info { min-width: 0; flex: 1; }
     .server-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 2px; word-break: break-word; }
 
+    .wp-preview {
+      width: 100%;
+      height: 140px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: #0b0d14;
+      background-image: radial-gradient(circle at top right, rgba(255,46,99,0.22), transparent 50%);
+      background-size: cover;
+      background-position: center;
+      margin: 8px 0 10px;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 10px;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.85);
+    }
+
     .progress-track {
       width: 100%;
       height: 10px;
@@ -300,7 +338,7 @@
       z-index: 60;
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      background: rgba(11, 13, 20, 0.96);
+      background: rgba(11, 13, 20, 0.94);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 6px 4px;
@@ -369,6 +407,8 @@
   </style>
 </head>
 <body>
+  <div class="wp-layer" id="wp-layer"></div>
+  <div class="wp-scrim"></div>
 
   <header class="topbar">
     <div class="brand">
@@ -407,7 +447,7 @@
         <div id="home-news-preview" class="muted">Memuat berita terbaru dari GitHub...</div>
       </div>
 
-      <div class="card" style="border-color:rgba(88,101,242,0.45);background:rgba(88,101,242,0.12);">
+      <div class="card" style="border-color:rgba(88,101,242,0.45);background:rgba(88,101,242,0.14);">
         <div class="server-item">
           <div class="server-info">
             <div class="server-name"><i class="bi bi-discord" style="color:#818cf8;"></i> Discord FanStudio</div>
@@ -454,7 +494,10 @@
     <section id="view-forum" class="view">
       <div class="section-title">
         <h2><i class="bi bi-chat-square-text-fill" style="color:#ff4d79;"></i> Forum</h2>
-        <button class="btn primary" id="btn-open-new-topic"><i class="bi bi-plus-lg"></i> Topik</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="padding:8px 10px;" onclick="loadForum()" title="Muat Ulang"><i class="bi bi-arrow-clockwise"></i></button>
+          <button class="btn primary" id="btn-open-new-topic"><i class="bi bi-plus-lg"></i> Topik</button>
+        </div>
       </div>
       <div class="tabs-scroll" id="forum-filters">
         <button class="chip active" data-cat="trending">Trending</button>
@@ -498,8 +541,9 @@
       <div class="section-title">
         <h2><i class="bi bi-sliders" style="color:#ff4d79;"></i> Pengaturan</h2>
       </div>
+
       <div class="card">
-        <label class="field">Nickname SA-MP Aktif</label>
+        <label class="field" style="margin-top:0;">Nickname SA-MP Aktif</label>
         <input id="set-nick" type="text" maxlength="24" placeholder="Fans_Corleon" />
 
         <label class="field">Bahasa</label>
@@ -510,6 +554,29 @@
 
         <div class="btn-row" style="margin-top:14px;">
           <button class="btn primary full" id="btn-save-settings"><i class="bi bi-floppy-fill"></i> Simpan Pengaturan</button>
+        </div>
+      </div>
+
+      <!-- CUSTOM WALLPAPER -->
+      <div class="card">
+        <div class="news-meta" style="margin-bottom:4px;">
+          <strong><i class="bi bi-image-fill" style="color:#f59e0b;"></i> Wallpaper Launcher</strong>
+          <span class="badge info" id="wp-status-badge">Default</span>
+        </div>
+        <div class="muted">Pilih gambar dari galeri HP atau masukkan link gambar (.jpg / .png / .webp) untuk latar belakang aplikasi.</div>
+
+        <div class="wp-preview" id="wp-preview">Preview Wallpaper</div>
+
+        <input id="wp-file-input" type="file" accept="image/*" style="display:none;" />
+        <div class="btn-row">
+          <button class="btn primary flex1" id="btn-wp-pick"><i class="bi bi-folder2-open"></i> Pilih dari Galeri</button>
+          <button class="btn flex1" id="btn-wp-reset"><i class="bi bi-arrow-counterclockwise"></i> Reset Default</button>
+        </div>
+
+        <label class="field">Atau tempel URL Gambar</label>
+        <div style="display:flex;gap:8px;">
+          <input id="wp-url-input" type="url" placeholder="https://example.com/wallpaper.jpg" />
+          <button class="btn" id="btn-wp-apply-url" style="white-space:nowrap;">Pakai</button>
         </div>
       </div>
 
@@ -594,6 +661,14 @@
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function openExternal(url) {
       if (window.AndroidBridge && window.AndroidBridge.openExternal) {
         window.AndroidBridge.openExternal(url);
@@ -626,15 +701,77 @@
       btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
     });
 
-    // Pengaturan & Nickname
+    // ==================== WALLPAPER ====================
+    function applyWallpaper(src) {
+      const layer = $("wp-layer");
+      const preview = $("wp-preview");
+      const badge = $("wp-status-badge");
+      if (src) {
+        const bgVal = `url("${src}")`;
+        layer.style.backgroundImage = bgVal;
+        preview.style.backgroundImage = bgVal;
+        preview.textContent = "Wallpaper Kustom Aktif";
+        badge.textContent = "Kustom";
+        badge.classList.add("ok");
+      } else {
+        const defVal = "radial-gradient(circle at top right, rgba(255,46,99,0.22), transparent 50%)";
+        layer.style.backgroundImage = defVal;
+        preview.style.backgroundImage = defVal;
+        preview.textContent = "Wallpaper Default";
+        badge.textContent = "Default";
+        badge.classList.remove("ok");
+      }
+    }
+
+    $("btn-wp-pick").addEventListener("click", () => $("wp-file-input").click());
+
+    $("wp-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        applyWallpaper(dataUrl);
+        try {
+          localStorage.setItem("fl_wallpaper", dataUrl);
+          showToast("Wallpaper kustom disimpan!");
+        } catch {
+          showToast("Wallpaper dipasang (ukuran file besar, gunakan kompresi/URL agar permanen).");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btn-wp-apply-url").addEventListener("click", () => {
+      const url = ($("wp-url-input").value || "").trim();
+      if (!url) return showToast("Masukkan URL gambar dulu.");
+      applyWallpaper(url);
+      localStorage.setItem("fl_wallpaper", url);
+      showToast("Wallpaper dari URL diterapkan!");
+    });
+
+    $("btn-wp-reset").addEventListener("click", () => {
+      localStorage.removeItem("fl_wallpaper");
+      $("wp-url-input").value = "";
+      $("wp-file-input").value = "";
+      applyWallpaper("");
+      showToast("Wallpaper dikembalikan ke default.");
+    });
+
+    // ==================== PENGATURAN ====================
     function loadSettings() {
       const nick = localStorage.getItem("fl_nick") || "Fans_Corleon";
       const lang = localStorage.getItem("fl_lang") || "id";
       const dlUrl = localStorage.getItem("fl_dl_url") || "";
+      const savedWp = localStorage.getItem("fl_wallpaper") || "";
       $("top-nick").textContent = nick;
       $("set-nick").value = nick;
       $("set-lang").value = lang;
       $("dl-url-input").value = dlUrl;
+      if (savedWp && !savedWp.startsWith("data:")) {
+        $("wp-url-input").value = savedWp;
+      }
+      applyWallpaper(savedWp);
     }
 
     $("btn-top-nick").addEventListener("click", () => switchTab("settings"));
@@ -646,7 +783,7 @@
       showToast("Pengaturan tersimpan: " + nick);
     });
 
-    // Server list
+    // ==================== SERVER LIST ====================
     function getServers() {
       try {
         return JSON.parse(localStorage.getItem("fl_servers") || "null") || DEFAULT_SERVERS;
@@ -667,11 +804,11 @@
       $("srv-list").innerHTML = list.map((s, i) => `
         <div class="card server-item">
           <div class="server-info">
-            <div class="server-name">${s.partner ? '<span class="badge" style="margin-right:6px;">PARTNER</span>' : ''}${s.name}</div>
-            <div class="muted">${s.addr}</div>
+            <div class="server-name">${s.partner ? '<span class="badge" style="margin-right:6px;">PARTNER</span>' : ''}${escapeHtml(s.name)}</div>
+            <div class="muted">${escapeHtml(s.addr)}</div>
           </div>
           <div class="btn-row" style="margin:0;">
-            <button class="btn primary" onclick="connectServer('${s.addr}')"><i class="bi bi-play-fill"></i></button>
+            <button class="btn primary" onclick="connectServer('${escapeHtml(s.addr)}')"><i class="bi bi-play-fill"></i></button>
             ${s.partner ? "" : `<button class="btn" onclick="deleteServer(${i})"><i class="bi bi-trash"></i></button>`}
           </div>
         </div>
@@ -712,7 +849,7 @@
       showToast("Server ditambahkan.");
     });
 
-    // Berita dari GitHub
+    // ==================== BERITA GITHUB ====================
     async function loadNews() {
       $("news-list").innerHTML = `<div class="card muted">Memuat berita dari GitHub...</div>`;
       try {
@@ -723,10 +860,10 @@
         renderNews();
         if (allNews.length > 0) {
           const top = allNews[0];
-          $("home-news-preview").innerHTML = `<strong style="color:#fff;">${top.title || ""}</strong><div class="muted" style="margin-top:4px;">${top.summary || ""}</div>`;
+          $("home-news-preview").innerHTML = `<strong style="color:#fff;">${escapeHtml(top.title || "")}</strong><div class="muted" style="margin-top:4px;">${escapeHtml(top.summary || "")}</div>`;
         }
       } catch (e) {
-        $("news-list").innerHTML = `<div class="card muted">Gagal memuat berita: ${e.message}</div>`;
+        $("news-list").innerHTML = `<div class="card muted">Gagal memuat berita: ${escapeHtml(e.message)}</div>`;
         $("home-news-preview").textContent = "Gagal memuat berita dari GitHub.";
       }
     }
@@ -745,14 +882,14 @@
       }
       $("news-list").innerHTML = filtered.map(n => `
         <article class="card news-card">
-          ${n.image ? `<img src="${n.image}" alt="" onerror="this.style.display='none'" />` : ""}
+          ${n.image ? `<img src="${escapeHtml(n.image)}" alt="" onerror="this.style.display='none'" />` : ""}
           <div class="news-meta">
-            <span class="badge">${(n.category || "INFO").toUpperCase()}</span>
-            <span class="muted">${n.date || ""}</span>
+            <span class="badge">${escapeHtml((n.category || "INFO").toUpperCase())}</span>
+            <span class="muted">${escapeHtml(n.date || "")}</span>
           </div>
-          <div class="server-name">${n.title || ""}</div>
-          <div class="muted" style="margin-top:4px;">${n.summary || ""}</div>
-          ${n.url ? `<div class="btn-row"><button class="btn primary" onclick="openExternal('${n.url}')">${n.urlLabel || "Buka"}</button></div>` : ""}
+          <div class="server-name">${escapeHtml(n.title || "")}</div>
+          <div class="muted" style="margin-top:4px;">${escapeHtml(n.summary || "")}</div>
+          ${n.url ? `<div class="btn-row"><button class="btn primary" onclick="openExternal('${escapeHtml(n.url)}')">${escapeHtml(n.urlLabel || "Buka")}</button></div>` : ""}
         </article>
       `).join("");
     }
@@ -768,36 +905,148 @@
       });
     });
 
-    // Forum Firebase
+    // ==================== FORUM FIREBASE ====================
+    function normalizeTopic(id, val) {
+      const catRaw = String(val.category || val.cat || "umum").toLowerCase();
+      const bodyRaw = val.body || val.content || val.text || val.description || val.desc || "";
+      const authorRaw = val.author || val.nickname || val.name || val.user || "Pemain";
+      const dateRaw = val.date || (val.createdAt ? new Date(val.createdAt).toLocaleDateString("id-ID") : "");
+      const repliesRaw = val.replies || val.comments || {};
+      const replyList = Array.isArray(repliesRaw)
+        ? repliesRaw.filter(Boolean)
+        : Object.values(repliesRaw || {});
+      return {
+        id,
+        title: val.title || "(Tanpa Judul)",
+        body: bodyRaw,
+        category: catRaw,
+        author: authorRaw,
+        date: dateRaw,
+        likes: Number(val.likes || 0),
+        replies: replyList
+      };
+    }
+
     async function loadForum() {
-      $("forum-list").innerHTML = `<div class="card muted">Memuat topik forum...</div>`;
+      const listEl = $("forum-list");
+      listEl.innerHTML = `<div class="card muted">Memuat topik forum dari Firebase...</div>`;
       try {
         const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        allTopics = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })).reverse() : [];
+
+        if (!data) {
+          allTopics = [];
+        } else if (Array.isArray(data)) {
+          allTopics = data
+            .map((val, idx) => (val ? normalizeTopic(String(idx), val) : null))
+            .filter(Boolean)
+            .reverse();
+        } else {
+          allTopics = Object.entries(data)
+            .filter(([, val]) => val && typeof val === "object")
+            .map(([id, val]) => normalizeTopic(id, val))
+            .reverse();
+        }
+
         renderForum();
       } catch (e) {
-        $("forum-list").innerHTML = `<div class="card muted">Gagal memuat forum: ${e.message}</div>`;
+        listEl.innerHTML = `
+          <div class="card muted">
+            Gagal memuat forum: ${escapeHtml(e.message)}
+            <div class="btn-row">
+              <button class="btn primary" onclick="loadForum()">Coba Lagi</button>
+            </div>
+          </div>`;
       }
     }
 
     function renderForum() {
-      const list = allTopics.filter(t => (t.category || "umum") === activeForumCat);
+      const listEl = $("forum-list");
+      let list = activeForumCat === "trending"
+        ? [...allTopics].sort((a, b) => (b.likes + b.replies.length) - (a.likes + a.replies.length))
+        : allTopics.filter(t => t.category === activeForumCat);
+
       if (!list.length) {
-        $("forum-list").innerHTML = `<div class="card muted">Belum ada topik di kategori ini.</div>`;
+        listEl.innerHTML = `
+          <div class="card muted">
+            Belum ada topik di kategori <strong>${escapeHtml(activeForumCat)}</strong> (Total di server: ${allTopics.length}).
+            <div class="btn-row">
+              <button class="btn" onclick="loadForum()"><i class="bi bi-arrow-clockwise"></i> Muat Ulang</button>
+            </div>
+          </div>`;
         return;
       }
-      $("forum-list").innerHTML = list.map(t => `
+
+      listEl.innerHTML = list.map(t => `
         <div class="card">
           <div class="news-meta">
-            <span class="badge info">${(t.author || "Pemain")}</span>
-            <span class="muted">${t.date || ""}</span>
+            <span class="badge info">${escapeHtml(t.author)}</span>
+            <span class="badge">${escapeHtml(t.category.toUpperCase())}</span>
           </div>
-          <div class="server-name">${t.title || ""}</div>
-          <div class="muted" style="margin-top:4px;white-space:pre-line;">${t.body || ""}</div>
+          <div class="server-name" style="margin-top:6px;">${escapeHtml(t.title)}</div>
+          <div class="muted" style="margin-top:4px;white-space:pre-line;">${escapeHtml(t.body)}</div>
+          <div class="btn-row" style="margin-top:10px;align-items:center;justify-content:space-between;">
+            <span class="muted">${escapeHtml(t.date)} • <i class="bi bi-heart-fill" style="color:#ff4d79;"></i> ${t.likes} • <i class="bi bi-chat-dots"></i> ${t.replies.length}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" style="padding:6px 10px;font-size:0.78rem;" onclick="likeTopic('${escapeHtml(t.id)}', ${t.likes})">
+                <i class="bi bi-heart"></i> Like
+              </button>
+              <button class="btn primary" style="padding:6px 10px;font-size:0.78rem;" onclick="replyTopic('${escapeHtml(t.id)}')">
+                <i class="bi bi-reply-fill"></i> Balas
+              </button>
+            </div>
+          </div>
+          ${t.replies.length ? `
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+              ${t.replies.slice(-3).map(r => `
+                <div class="muted" style="margin-bottom:6px;">
+                  <strong style="color:#e2e8f0;">${escapeHtml(r.author || r.nickname || r.name || "Pemain")}:</strong>
+                  ${escapeHtml(r.body || r.text || r.content || "")}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
         </div>
       `).join("");
     }
+
+    window.likeTopic = async function(id, currentLikes) {
+      try {
+        const base = FIREBASE_URL.replace(/\.json$/, "");
+        await fetch(`${base}/${encodeURIComponent(id)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ likes: (Number(currentLikes) || 0) + 1 })
+        });
+        const found = allTopics.find(t => t.id === id);
+        if (found) found.likes += 1;
+        renderForum();
+      } catch (e) {
+        showToast("Gagal like: " + e.message);
+      }
+    };
+
+    window.replyTopic = async function(id) {
+      const text = prompt("Tulis balasan kamu:");
+      if (!text || !text.trim()) return;
+      try {
+        const base = FIREBASE_URL.replace(/\.json$/, "");
+        await fetch(`${base}/${encodeURIComponent(id)}/replies.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            author: $("top-nick").textContent,
+            body: text.trim(),
+            date: new Date().toLocaleDateString("id-ID")
+          })
+        });
+        showToast("Balasan terkirim!");
+        loadForum();
+      } catch (e) {
+        showToast("Gagal kirim balasan: " + e.message);
+      }
+    };
 
     document.querySelectorAll("#forum-filters .chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -815,7 +1064,7 @@
       const category = $("m-topic-cat").value;
       if (!title || !body) return showToast("Judul dan isi wajib diisi.");
       try {
-        await fetch(FIREBASE_URL, {
+        const res = await fetch(FIREBASE_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -823,9 +1072,12 @@
             body,
             category,
             author: $("top-nick").textContent,
-            date: new Date().toLocaleDateString("id-ID")
+            likes: 0,
+            date: new Date().toLocaleDateString("id-ID"),
+            createdAt: Date.now()
           })
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         $("m-topic-title").value = "";
         $("m-topic-body").value = "";
         $("modal-topic").classList.remove("open");
@@ -836,7 +1088,7 @@
       }
     });
 
-    // Download GTA SA-MP Mobile
+    // ==================== DOWNLOAD GTA SA-MP MOBILE ====================
     function refreshDownloadStatus() {
       const hasBridge = window.AndroidBridge && typeof window.AndroidBridge.isGameDataInstalled === "function";
       if (!hasBridge) {
