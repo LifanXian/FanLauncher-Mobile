@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -13,17 +14,39 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONObject
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = filePathCallback ?: return@registerForActivityResult
+        filePathCallback = null
+        val uris = if (result.resultCode == RESULT_OK) {
+            result.data?.data?.let { arrayOf(it) }
+                ?: result.data?.clipData?.let { clip ->
+                    Array(clip.itemCount) { i -> clip.getItemAt(i).uri }
+                }
+        } else null
+        callback.onReceiveValue(uris)
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Biar status bar atas tetap gelap nyatu sama tema launcher
         window.statusBarColor = Color.parseColor("#0B0D14")
         window.navigationBarColor = Color.parseColor("#0B0D14")
 
@@ -48,10 +71,29 @@ class MainActivity : AppCompatActivity() {
                 cacheMode = WebSettings.LOAD_DEFAULT
             }
 
-            // Jembatan komunikasi dari JavaScript UI ke fitur Native Android
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    callback: ValueCallback<Array<Uri>>?,
+                    params: FileChooserParams?
+                ): Boolean {
+                    filePathCallback?.onReceiveValue(null)
+                    filePathCallback = callback
+                    return try {
+                        val intent = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                            type = "image/*"
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        fileChooserLauncher.launch(intent)
+                        true
+                    } catch (e: Exception) {
+                        filePathCallback = null
+                        false
+                    }
+                }
+            }
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
@@ -59,14 +101,11 @@ class MainActivity : AppCompatActivity() {
                     request: WebResourceRequest?
                 ): Boolean {
                     val url = request?.url?.toString() ?: return false
-                    // Tetap buka file lokal & aset di dalam WebView
                     if (url.startsWith("file://")) return false
-
-                    // Link luar (Discord, YouTube, GitHub) dibuka di browser HP
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                         true
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         false
                     }
                 }
@@ -74,18 +113,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
-
-        // Load UI FanLauncher PC yang sudah di-copy ke assets/www/
         webView.loadUrl("file:///android_asset/www/src/renderer/index.html")
 
-        // Tombol Back HP navigasi di dalam WebView dulu sebelum keluar app
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    finish()
-                }
+                if (webView.canGoBack()) webView.goBack() else finish()
             }
         })
     }
@@ -109,8 +141,64 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getPlatform(): String {
-            return "android"
+        fun getPlatform(): String = "android"
+
+        @JavascriptInterface
+        fun querySampServer(ip: String, port: Int) {
+            thread {
+                val result = JSONObject().apply {
+                    put("addr", "$ip:$port")
+                    put("online", false)
+                    put("ping", -1)
+                    put("players", 0)
+                    put("maxPlayers", 0)
+                }
+                var socket: DatagramSocket? = null
+                try {
+                    val address = InetAddress.getByName(ip)
+                    val ipParts = address.address
+                    val packetData = ByteArray(11)
+                    packetData[0] = 'S'.code.toByte()
+                    packetData[1] = 'A'.code.toByte()
+                    packetData[2] = 'M'.code.toByte()
+                    packetData[3] = 'P'.code.toByte()
+                    packetData[4] = ipParts[0]
+                    packetData[5] = ipParts[1]
+                    packetData[6] = ipParts[2]
+                    packetData[7] = ipParts[3]
+                    packetData[8] = (port and 0xFF).toByte()
+                    packetData[9] = ((port shr 8) and 0xFF).toByte()
+                    packetData[10] = 'i'.code.toByte()
+
+                    socket = DatagramSocket().apply { soTimeout = 2500 }
+                    val start = System.currentTimeMillis()
+                    socket.send(DatagramPacket(packetData, packetData.size, address, port))
+
+                    val recvBuf = ByteArray(1024)
+                    val recvPacket = DatagramPacket(recvBuf, recvBuf.size)
+                    socket.receive(recvPacket)
+                    val ping = (System.currentTimeMillis() - start).toInt()
+
+                    if (recvPacket.length >= 16) {
+                        val bb = ByteBuffer.wrap(recvBuf, 11, recvPacket.length - 11).order(ByteOrder.LITTLE_ENDIAN)
+                        bb.get() // password flag
+                        val players = bb.short.toInt() and 0xFFFF
+                        val maxPlayers = bb.short.toInt() and 0xFFFF
+                        result.put("online", true)
+                        result.put("ping", ping)
+                        result.put("players", players)
+                        result.put("maxPlayers", maxPlayers)
+                    }
+                } catch (_: Exception) {
+                    // Biarkan online = false
+                } finally {
+                    socket?.close()
+                }
+                val json = result.toString()
+                runOnUiThread {
+                    webView.evaluateJavascript("window.onSampQueryResult && window.onSampQueryResult($json);", null)
+                }
+            }
         }
     }
 

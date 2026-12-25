@@ -429,7 +429,7 @@
           <div>
             <span class="badge"><i class="bi bi-patch-check-fill"></i> PARTNER</span>
             <h1 style="margin-top:6px;">[VOICE] Ten Roleplay | update everyday</h1>
-            <div class="muted">82.25.36.26:7774 • SA-MP 0.3.7</div>
+            <div class="muted" id="hero-server-status">82.25.36.26:7774 • SA-MP 0.3.7</div>
           </div>
         </div>
         <div class="btn-row">
@@ -909,7 +909,7 @@
       });
     });
 
-    // ==================== FORUM FIREBASE (AUTO-DETECT PATH PC) ====================
+    // ==================== FORUM FIREBASE (FIX HTTP 401) ====================
     function normalizeTopic(id, val) {
       const catRaw = String(val.category || val.cat || "umum").toLowerCase();
       const bodyRaw = val.body || val.content || val.text || val.description || val.desc || "";
@@ -934,58 +934,50 @@
     async function loadForum() {
       const listEl = $("forum-list");
       listEl.innerHTML = `<div class="card muted">Memuat topik forum dari Firebase...</div>`;
-      try {
-        const res = await fetch(`${FIREBASE_BASE}/.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const root = await res.json();
+      const candidatePaths = ["forum/topics", "forum", "topics", "threads", "posts"];
+      let lastErr = "";
 
-        let raw = null;
-        if (root && typeof root === "object") {
-          if (root.forum && root.forum.topics) {
-            activeForumPath = "forum/topics";
-            raw = root.forum.topics;
-          } else if (root.forum && typeof root.forum === "object") {
-            activeForumPath = "forum";
-            raw = root.forum;
-          } else if (root.topics && typeof root.topics === "object") {
-            activeForumPath = "topics";
-            raw = root.topics;
-          } else if (root.threads && typeof root.threads === "object") {
-            activeForumPath = "threads";
-            raw = root.threads;
-          } else if (root.posts && typeof root.posts === "object") {
-            activeForumPath = "posts";
-            raw = root.posts;
-          } else {
-            activeForumPath = "";
-            raw = root;
+      for (const path of candidatePaths) {
+        try {
+          const res = await fetch(`${FIREBASE_BASE}/${path}.json?t=${Date.now()}`);
+          if (res.status === 401 || res.status === 403) {
+            lastErr = `HTTP ${res.status} di /${path}`;
+            continue;
           }
-        }
+          if (!res.ok) {
+            lastErr = `HTTP ${res.status}`;
+            continue;
+          }
+          const raw = await res.json();
+          if (raw === null) continue;
 
-        if (!raw) {
-          allTopics = [];
-        } else if (Array.isArray(raw)) {
-          allTopics = raw
-            .map((v, i) => (v && typeof v === "object" ? normalizeTopic(String(i), v) : null))
-            .filter(Boolean)
-            .reverse();
-        } else {
-          allTopics = Object.entries(raw)
-            .filter(([, v]) => v && typeof v === "object" && (v.title || v.body || v.content || v.text))
-            .map(([id, v]) => normalizeTopic(id, v))
-            .reverse();
+          activeForumPath = path;
+          if (Array.isArray(raw)) {
+            allTopics = raw
+              .map((v, i) => (v && typeof v === "object" ? normalizeTopic(String(i), v) : null))
+              .filter(Boolean)
+              .reverse();
+          } else {
+            allTopics = Object.entries(raw)
+              .filter(([, v]) => v && typeof v === "object" && (v.title || v.body || v.content || v.text))
+              .map(([id, v]) => normalizeTopic(id, v))
+              .reverse();
+          }
+          renderForum();
+          return;
+        } catch (e) {
+          lastErr = e.message;
         }
-
-        renderForum();
-      } catch (e) {
-        listEl.innerHTML = `
-          <div class="card muted">
-            Gagal memuat forum: ${escapeHtml(e.message)}
-            <div class="btn-row">
-              <button class="btn primary" onclick="loadForum()">Coba Lagi</button>
-            </div>
-          </div>`;
       }
+
+      listEl.innerHTML = `
+        <div class="card muted">
+          Gagal memuat forum (${escapeHtml(lastErr || "akses ditolak")}).<br/>
+          Pastikan Rules Firebase untuk node forum mengizinkan <code>.read: true</code>.
+          <div class="btn-row">
+            <button class="btn primary" onclick="loadForum()">Coba Lagi</button>
+          </div>
+        </div>`;
     }
 
     function renderForum() {
@@ -1144,11 +1136,30 @@
       if (status === "Selesai") refreshDownloadStatus();
     };
 
+    // ==================== LIVE UDP SERVER QUERY ====================
+    window.onSampQueryResult = function (res) {
+      const subEl = $("hero-server-status");
+      if (subEl && res.addr === "82.25.36.26:7774") {
+        if (res.online) {
+          subEl.innerHTML = `<span style="color:#4ade80;font-weight:700;">● ONLINE</span> • ${res.players}/${res.maxPlayers} pemain • ${res.ping} ms`;
+        } else {
+          subEl.innerHTML = `<span style="color:#f87171;font-weight:700;">● OFFLINE</span> • 82.25.36.26:7774`;
+        }
+      }
+    };
+
+    function checkHeroServer() {
+      if (window.AndroidBridge && window.AndroidBridge.querySampServer) {
+        window.AndroidBridge.querySampServer("82.25.36.26", 7774);
+      }
+    }
+
     // Init
     loadSettings();
     renderServers();
     loadNews();
     refreshDownloadStatus();
+    checkHeroServer();
   </script>
 </body>
 </html>
